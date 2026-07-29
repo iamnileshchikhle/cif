@@ -1,10 +1,68 @@
+
+
 # Communication Integration Framework (CIF)
 
-> **Build once. Connect everywhere.**
+> **Build Once. Connect Everywhere.**
 
-Communication Integration Framework (CIF) is an open-source, provider-agnostic Node.js framework that simplifies the integration of business communication platforms into modern applications.
+Communication Integration Framework (CIF) is an open-source, provider-agnostic Node.js framework designed to simplify the integration of business communication platforms into modern applications.
 
-Instead of writing provider-specific code for every project, CIF provides a unified architecture for integrating communication services such as WhatsApp, Email, SMS, Telegram, and future messaging platforms.
+Our mission is to provide a unified, extensible, and developer-friendly framework that enables applications to communicate seamlessly with customers through multiple communication providers. The first supported provider is the **Meta WhatsApp Cloud API**, with future support planned for Email, SMS, Telegram, Slack, Microsoft Teams, and other communication platforms.
+
+---
+
+## 📌 Project Information
+
+| Property                         | Value                                                 |
+| -------------------------------- | ----------------------------------------------------- |
+| **Project Name**                 | Communication Integration Framework                   |
+| **Short Name**                   | CIF                                                   |
+| **Tagline**                      | Build Once. Connect Everywhere.                       |
+| **Category**                     | Communication Integration Framework                   |
+| **Current Version**              | 0.0.1-alpha                                           |
+| **License**                      | MIT                                                   |
+| **Language**                     | JavaScript *(TypeScript planned for future releases)* |
+| **Runtime**                      | Node.js                                               |
+| **First Communication Provider** | Meta WhatsApp Cloud API                               |
+
+---
+
+## 🎯 Vision
+
+To become the standard communication integration framework for Node.js applications by providing a unified architecture for integrating business communication providers.
+
+---
+
+## 🚀 Mission
+
+Reduce business communication integration from weeks of development to minutes by providing a reusable, modular, and production-ready framework.
+
+---
+
+## 🌍 Long-Term Goal
+
+Instead of integrating every communication platform individually, developers integrate **CIF** once and use a consistent API across multiple providers.
+
+```
+Application
+      │
+      ▼
+Communication Integration Framework (CIF)
+      │
+ ┌────┼───────────────┬───────────────┐
+ │    │               │               │
+WhatsApp          Email            SMS
+ │
+Meta Cloud API
+```
+
+Future providers:
+
+* Email
+* SMS
+* Telegram
+* Slack
+* Microsoft Teams
+* Custom Communication Providers
 
 > **Current Provider:** Meta WhatsApp Cloud API
 
