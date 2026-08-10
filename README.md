@@ -2,6 +2,8 @@
 
 # Communication Integration Framework (CIF)
 
+[Communication Integration Framework — Internal Spec](https://claude.ai/code/artifact/14b66eed-ac2c-45f1-830d-9c448385f16b?via=auto_preview)
+
 > **Build Once. Connect Everywhere.**
 
 Communication Integration Framework (CIF) is an open-source, provider-agnostic Node.js framework designed to simplify the integration of business communication platforms into modern applications.
