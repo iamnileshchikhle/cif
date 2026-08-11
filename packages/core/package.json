@@ -1,0 +1,11 @@
+{
+  "name": "cif",
+  "version": "0.0.1-alpha",
+  "description": "Communication Integration Framework for Node.js",
+  "type": "module",
+  "main": "src/index.js",
+  "private": true,
+  "scripts": {
+    "test": "node --test"
+  }
+}

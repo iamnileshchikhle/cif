@@ -1,0 +1,31 @@
+:root {
+  --paper: #f2f3f5;
+  --surface: #ffffff;
+  --surface-2: #e8eaed;
+  --ink: #1a1e25;
+  --ink-muted: #5c6472;
+  --line: #d7dbe1;
+  --line-strong: #b9bfc8;
+  --accent: #0f7d79;
+  --accent-ink: #ffffff;
+  --critical: #b3392f;
+  --critical-bg: #fbe9e7;
+
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+button, input, select {
+  font-family: inherit;
+  font-size: inherit;
+}

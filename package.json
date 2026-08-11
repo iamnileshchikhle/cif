@@ -1,0 +1,12 @@
+{
+  "name": "cif-monorepo",
+  "version": "0.0.1-alpha",
+  "description": "Communication Integration Framework — workspace root",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "test": "npm test --workspaces --if-present"
+  }
+}
