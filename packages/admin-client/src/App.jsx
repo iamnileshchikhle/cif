@@ -1,33 +1,44 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
+import { AppearanceProvider } from './context/AppearanceContext.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { AppShell } from './layout/AppShell.jsx';
 import { Login } from './pages/Login.jsx';
+import { Signup } from './pages/Signup.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
+import { Providers } from './pages/Providers.jsx';
 import { Credentials } from './pages/Credentials.jsx';
+import { Templates } from './pages/Templates.jsx';
+import { Compose } from './pages/Compose.jsx';
+import { Messages } from './pages/Messages.jsx';
+import { Webhooks } from './pages/Webhooks.jsx';
 import { Settings } from './pages/Settings.jsx';
-import { ComingSoon } from './pages/ComingSoon.jsx';
+import { PlatformAdmin } from './pages/PlatformAdmin.jsx';
 import './App.css';
 
 export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Routes>
-          <Route path="/login" element={<Login />} />
-          <Route element={<ProtectedRoute />}>
-            <Route element={<AppShell />}>
-              <Route index element={<Dashboard />} />
-              <Route path="providers" element={<ComingSoon title="Providers" />} />
-              <Route path="credentials" element={<Credentials />} />
-              <Route path="templates" element={<ComingSoon title="Templates" />} />
-              <Route path="compose" element={<ComingSoon title="Compose" />} />
-              <Route path="messages" element={<ComingSoon title="Messages" />} />
-              <Route path="webhooks" element={<ComingSoon title="Webhooks" />} />
-              <Route path="settings" element={<Settings />} />
+        <AppearanceProvider>
+          <Routes>
+            <Route path="/login" element={<Login />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route element={<ProtectedRoute />}>
+              <Route element={<AppShell />}>
+                <Route index element={<Dashboard />} />
+                <Route path="providers" element={<Providers />} />
+                <Route path="credentials" element={<Credentials />} />
+                <Route path="templates" element={<Templates />} />
+                <Route path="compose" element={<Compose />} />
+                <Route path="messages" element={<Messages />} />
+                <Route path="webhooks" element={<Webhooks />} />
+                <Route path="settings" element={<Settings />} />
+                <Route path="platform" element={<PlatformAdmin />} />
+              </Route>
             </Route>
-          </Route>
-        </Routes>
+          </Routes>
+        </AppearanceProvider>
       </AuthProvider>
     </BrowserRouter>
   );

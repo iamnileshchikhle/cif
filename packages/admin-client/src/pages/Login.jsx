@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
 
 export function Login() {
@@ -60,6 +60,10 @@ export function Login() {
         <button type="submit" className="btn primary" disabled={submitting}>
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
+
+        <Link className="foot-link" to="/signup">
+          New here? Start a free trial
+        </Link>
       </form>
     </div>
   );

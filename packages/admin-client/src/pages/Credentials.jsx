@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
+import { TEMPLATE_CAPABILITIES, TEMPLATE_PROVIDER_TYPES } from 'cif/template-capabilities';
+import { PROVIDER_CREDENTIAL_FIELDS } from 'cif/provider-credential-fields';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
 
-const EMPTY_FORM = { label: '', accessToken: '', phoneNumberId: '', verifyToken: '' };
+function emptyFormFor(providerType) {
+  const form = { providerType, label: '' };
+  for (const field of PROVIDER_CREDENTIAL_FIELDS[providerType].fields) {
+    form[field.key] = '';
+  }
+  return form;
+}
 
 function StatusPill({ credential }) {
   if (!credential.lastTestStatus) {
@@ -20,9 +28,12 @@ export function Credentials() {
 
   const [credentials, setCredentials] = useState(null);
   const [error, setError] = useState(null);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [form, setForm] = useState(() => emptyFormFor('whatsapp'));
   const [submitting, setSubmitting] = useState(false);
   const [testingId, setTestingId] = useState(null);
+
+  const fieldsForForm = PROVIDER_CREDENTIAL_FIELDS[form.providerType].fields;
+  const isFormValid = form.label.trim().length > 0 && fieldsForForm.every((field) => !field.required || String(form[field.key]).trim());
 
   function load() {
     api
@@ -33,13 +44,17 @@ export function Credentials() {
 
   useEffect(load, []);
 
+  function handleProviderChange(providerType) {
+    setForm(emptyFormFor(providerType));
+  }
+
   async function handleCreate(event) {
     event.preventDefault();
     setError(null);
     setSubmitting(true);
     try {
-      await api.post('/credentials', { providerType: 'whatsapp', ...form });
-      setForm(EMPTY_FORM);
+      await api.post('/credentials', form);
+      setForm(emptyFormFor(form.providerType));
       load();
     } catch (err) {
       setError(err.message);
@@ -74,7 +89,7 @@ export function Credentials() {
   return (
     <div>
       <h2>Credentials</h2>
-      <p className="muted">WhatsApp access tokens are encrypted at rest and never shown in full after creation.</p>
+      <p className="muted">Secret fields are encrypted at rest and never shown in full after creation.</p>
 
       {error && <p className="form-error">{error}</p>}
 
@@ -83,8 +98,6 @@ export function Credentials() {
           <tr>
             <th>Label</th>
             <th>Provider</th>
-            <th>Phone number ID</th>
-            <th>Token</th>
             <th>Status</th>
             {isAdmin && <th></th>}
           </tr>
@@ -93,9 +106,7 @@ export function Credentials() {
           {(credentials ?? []).map((credential) => (
             <tr key={credential.id}>
               <td>{credential.label}</td>
-              <td>{credential.providerType}</td>
-              <td>{credential.phoneNumberId}</td>
-              <td className="mono">{credential.accessTokenPreview}</td>
+              <td>{TEMPLATE_CAPABILITIES[credential.providerType]?.label ?? credential.providerType}</td>
               <td>
                 <StatusPill credential={credential} />
               </td>
@@ -116,34 +127,24 @@ export function Credentials() {
 
       {isAdmin && (
         <form className="inline-form" onSubmit={handleCreate}>
-          <input
-            type="text"
-            placeholder="Label (e.g. Support Line)"
-            value={form.label}
-            onChange={(event) => setForm({ ...form, label: event.target.value })}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Access token"
-            value={form.accessToken}
-            onChange={(event) => setForm({ ...form, accessToken: event.target.value })}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Phone number ID"
-            value={form.phoneNumberId}
-            onChange={(event) => setForm({ ...form, phoneNumberId: event.target.value })}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Verify token (optional)"
-            value={form.verifyToken}
-            onChange={(event) => setForm({ ...form, verifyToken: event.target.value })}
-          />
-          <button type="submit" className="btn primary" disabled={submitting}>
+          <select value={form.providerType} onChange={(e) => handleProviderChange(e.target.value)}>
+            {TEMPLATE_PROVIDER_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {TEMPLATE_CAPABILITIES[type].label}
+              </option>
+            ))}
+          </select>
+          <input type="text" placeholder="Label (e.g. Support Line)" value={form.label} onChange={(e) => setForm({ ...form, label: e.target.value })} />
+          {fieldsForForm.map((field) => (
+            <input
+              key={field.key}
+              type={field.secret ? 'password' : 'text'}
+              placeholder={field.label + (field.required ? '' : ' (optional)')}
+              value={form[field.key]}
+              onChange={(e) => setForm({ ...form, [field.key]: e.target.value })}
+            />
+          ))}
+          <button type="submit" className="btn primary" disabled={submitting || !isFormValid}>
             + Add credential
           </button>
         </form>

@@ -16,7 +16,9 @@ export class Framework {
 
     const isPlugin = typeof component.apply === 'function' ||
       typeof component.beforeSend === 'function' ||
-      typeof component.afterSend === 'function';
+      typeof component.afterSend === 'function' ||
+      typeof component.wrapSend === 'function' ||
+      typeof component.onError === 'function';
 
     if (isPlugin) {
       this.plugins.push(component);
@@ -70,10 +72,31 @@ export class Framework {
       }
     }
 
+    // Plugins with wrapSend wrap the actual send — composed so the first
+    // registered plugin is the outermost layer, matching how beforeSend runs
+    // in registration order.
+    let invoke = () => provider.send(message, context);
+    for (const plugin of [...this.plugins].reverse()) {
+      if (typeof plugin.wrapSend === 'function') {
+        const inner = invoke;
+        invoke = () => plugin.wrapSend(context, inner);
+      }
+    }
+
     let result;
     try {
-      result = await provider.send(message, context);
+      result = await invoke();
     } catch (error) {
+      for (const plugin of this.plugins) {
+        if (typeof plugin.onError === 'function') {
+          // A failing error hook must not replace the original error.
+          try {
+            await plugin.onError(context, error);
+          } catch {
+            // ignored on purpose
+          }
+        }
+      }
       this.events.emit('message:error', { context, error });
       throw error;
     }

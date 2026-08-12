@@ -8,11 +8,36 @@
   --line-strong: #b9bfc8;
   --accent: #0f7d79;
   --accent-ink: #ffffff;
+  --success: #3f8f4c;
+  --success-bg: #e7f3e8;
+  --warning: #a8701c;
+  --warning-bg: #f7ecd9;
   --critical: #b3392f;
   --critical-bg: #fbe9e7;
 
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   color-scheme: light;
+}
+
+/* Dark palette. Applied via data-theme so an explicit choice always wins;
+   AppearanceContext resolves "system" to a concrete value before setting it. */
+:root[data-theme="dark"] {
+  --paper: #10141a;
+  --surface: #171c24;
+  --surface-2: #1e242d;
+  --ink: #e8ebf0;
+  --ink-muted: #99a1b0;
+  --line: #2a323d;
+  --line-strong: #394251;
+  --accent-ink: #08201f;
+  --success: #5fbd6d;
+  --success-bg: #1a2b1d;
+  --warning: #d8a248;
+  --warning-bg: #322a17;
+  --critical: #e2685a;
+  --critical-bg: #33201d;
+
+  color-scheme: dark;
 }
 
 * {
@@ -21,11 +46,20 @@
 
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--paper);
+  background-image: var(--app-background-image, none);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
   color: var(--ink);
 }
 
-button, input, select {
+button, input, select, textarea {
   font-family: inherit;
   font-size: inherit;
+  color: inherit;
+}
+
+input, select, textarea {
+  background: var(--surface);
 }

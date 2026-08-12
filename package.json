@@ -11,6 +11,7 @@
     "dev:server": "npm run dev -w admin-server",
     "dev:client": "npm run dev -w admin-client",
     "seed:admin": "npm run create-admin -w admin-server --",
+    "seed:plans": "npm run seed-plans -w admin-server",
     "check": "node scripts/check-health.mjs",
     "test": "npm test --workspaces --if-present"
   },

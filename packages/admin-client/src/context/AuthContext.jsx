@@ -21,12 +21,18 @@ export function AuthProvider({ children }) {
     return loggedInUser;
   }, []);
 
+  const signup = useCallback(async ({ orgName, email, password, planKey }) => {
+    const newUser = await api.post('/auth/signup', { orgName, email, password, planKey });
+    setUser(newUser);
+    return newUser;
+  }, []);
+
   const logout = useCallback(async () => {
     await api.post('/auth/logout');
     setUser(null);
   }, []);
 
-  return <AuthContext.Provider value={{ user, loading, login, logout }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, signup, logout }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

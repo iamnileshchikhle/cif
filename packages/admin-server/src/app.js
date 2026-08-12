@@ -6,33 +6,62 @@ import mongoose from 'mongoose';
 import { authRouter } from './routes/auth.js';
 import { usersRouter } from './routes/users.js';
 import { credentialsRouter } from './routes/credentials.js';
+import { templatesRouter } from './routes/templates.js';
+import { plansRouter } from './routes/plans.js';
+import { billingRouter } from './routes/billing.js';
+import { messagesRouter } from './routes/messages.js';
+import { webhooksRouter, webhookReceiverRouter } from './routes/webhooks.js';
+import { platformRouter } from './routes/platform.js';
+import { apiKeysRouter } from './routes/apiKeys.js';
+import { dashboardRouter } from './routes/dashboard.js';
+import { settingsRouter } from './routes/settings.js';
+import { blockIfSuspended } from './lib/entitlements.js';
+import { apiKeyAuth, isApiKeyRequest } from './middleware/apiKeyAuth.js';
 
 export function createApp({ sessionSecret, clientOrigin }) {
   const app = express();
 
   app.use(cors({ origin: clientOrigin, credentials: true }));
   app.use(express.json());
-  app.use(
-    session({
-      name: 'cif.sid',
-      secret: sessionSecret,
-      resave: false,
-      saveUninitialized: false,
-      // Reuses the existing Mongoose connection instead of opening a second
-      // MongoClient — otherwise it dangles and keeps the process alive.
-      store: MongoStore.create({ client: mongoose.connection.getClient(), collectionName: 'sessions' }),
-      cookie: {
-        httpOnly: true,
-        sameSite: 'lax',
-        maxAge: 1000 * 60 * 60 * 24 * 7
-      }
-    })
-  );
+
+  const sessionMiddleware = session({
+    name: 'cif.sid',
+    secret: sessionSecret,
+    resave: false,
+    saveUninitialized: false,
+    // Reuses the existing Mongoose connection instead of opening a second
+    // MongoClient — otherwise it dangles and keeps the process alive.
+    store: MongoStore.create({ client: mongoose.connection.getClient(), collectionName: 'sessions' }),
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 1000 * 60 * 60 * 24 * 7
+    }
+  });
+
+  // API-key callers are stateless — running express-session for them would
+  // write a throwaway session document on every request.
+  app.use((req, res, next) => (isApiKeyRequest(req) ? next() : sessionMiddleware(req, res, next)));
+  app.use(apiKeyAuth);
 
   app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
   app.use('/api/auth', authRouter);
-  app.use('/api/users', usersRouter);
-  app.use('/api/credentials', credentialsRouter);
+  app.use('/api/users', blockIfSuspended, usersRouter);
+  app.use('/api/credentials', blockIfSuspended, credentialsRouter);
+  app.use('/api/templates', blockIfSuspended, templatesRouter);
+  app.use('/api/messages', blockIfSuspended, messagesRouter);
+  app.use('/api/webhooks', blockIfSuspended, webhooksRouter);
+
+  // Public — providers call this with no session. Deliberately outside the
+  // /api namespace and its auth guards; it authenticates via the credential
+  // id in the path plus the provider's own verify token.
+  app.use('/webhooks', webhookReceiverRouter);
+  app.use('/api/plans', plansRouter);
+  app.use('/api/billing', billingRouter);
+  app.use('/api/platform', platformRouter);
+  app.use('/api/api-keys', blockIfSuspended, apiKeysRouter);
+  app.use('/api/dashboard', dashboardRouter);
+  app.use('/api/settings', blockIfSuspended, settingsRouter);
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Not found' });

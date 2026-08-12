@@ -5,6 +5,8 @@ import mongoose from 'mongoose';
 import { createApp } from '../src/app.js';
 import { connectDb } from '../src/db.js';
 import { User } from '../src/models/User.js';
+import { Organization } from '../src/models/Organization.js';
+import { Plan } from '../src/models/Plan.js';
 
 const mongoUri = process.env.TEST_MONGODB_URI || 'mongodb://127.0.0.1:27017/cif-admin-test';
 
@@ -18,15 +20,29 @@ function extractCookie(response) {
 
 test.before(async () => {
   await connectDb(mongoUri);
+  // Wait for the unique index on users.email before asserting duplicate handling.
+  await User.init();
+  const plan = await Plan.create({
+    key: 'authtest-plan',
+    name: 'Auth Test Plan',
+    order: 0,
+    priceMonthlyCents: 0,
+    allowedProviderTypes: ['whatsapp'],
+    maxUsers: 10,
+    maxMessagesPerMonth: null
+  });
+  const org = await Organization.create({ name: 'Test Org', planId: plan.id, subscriptionStatus: 'active' });
   await User.create({
     email: 'admin@test.local',
     passwordHash: await bcrypt.hash('AdminPass123', 10),
-    role: 'admin'
+    role: 'admin',
+    organizationId: org.id
   });
   await User.create({
     email: 'viewer@test.local',
     passwordHash: await bcrypt.hash('ViewerPass123', 10),
-    role: 'viewer'
+    role: 'viewer',
+    organizationId: org.id
   });
 
   const app = createApp({ sessionSecret: 'test-secret', clientOrigin: 'http://localhost:5173' });
@@ -70,6 +86,7 @@ test('logs in, reads /me, then logs out', async () => {
   const me = await meResponse.json();
   assert.equal(me.email, 'admin@test.local');
   assert.equal(me.role, 'admin');
+  assert.ok(me.organizationId, 'expected /me to include organizationId');
 
   const logoutResponse = await fetch(`${baseUrl}/api/auth/logout`, { method: 'POST', headers: { Cookie: cookie } });
   assert.equal(logoutResponse.status, 204);

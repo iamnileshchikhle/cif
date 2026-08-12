@@ -9,6 +9,9 @@
     "start": "node src/index.js",
     "dev": "node --watch src/index.js",
     "create-admin": "node scripts/create-admin.js",
+    "seed-plans": "node scripts/seed-plans.js",
+    "sync-indexes": "node scripts/sync-indexes.js",
+    "backfill-organization": "node scripts/backfill-organization.js",
     "test": "node --test"
   },
   "dependencies": {

@@ -1,0 +1,162 @@
+import { Router } from 'express';
+import { getMessageTypeFields } from 'cif';
+import { Message } from '../models/Message.js';
+import { Credential } from '../models/Credential.js';
+import { requireAuth, requireRole, requireOrg } from '../middleware/auth.js';
+import { asyncHandler } from '../middleware/asyncHandler.js';
+import { instantiateProvider } from '../lib/providerOptions.js';
+
+export const messagesRouter = Router();
+
+messagesRouter.use(requireOrg);
+
+// Translates the Compose form's flat body into the shape each provider's
+// send() actually expects.
+function buildOutboundMessage(providerType, messageType, body) {
+  const base = { to: body.to, type: messageType };
+
+  if (providerType === 'email') {
+    return { ...base, subject: body.subject, text: body.text };
+  }
+
+  if (providerType === 'sms' || providerType === 'telegram') {
+    return { ...base, text: body.text };
+  }
+
+  // whatsapp
+  if (messageType === 'text') {
+    return { ...base, text: body.text };
+  }
+
+  if (messageType === 'template') {
+    const variables = (body.templateVariables ?? []).filter((value) => value !== undefined && value !== '');
+    return {
+      ...base,
+      template: {
+        name: body.templateName,
+        language: body.templateLanguage || 'en_US',
+        components:
+          variables.length > 0
+            ? [{ type: 'body', parameters: variables.map((value) => ({ type: 'text', text: String(value) })) }]
+            : undefined
+      }
+    };
+  }
+
+  // media types
+  return { ...base, link: body.link, caption: body.caption, filename: body.filename };
+}
+
+messagesRouter.get(
+  '/',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const { status, direction, providerType, search } = req.query;
+    const limit = Math.min(Number(req.query.limit) || 25, 100);
+    const skip = Number(req.query.skip) || 0;
+
+    const query = { organizationId: req.session.organizationId };
+    if (status) query.status = status;
+    if (direction) query.direction = direction;
+    if (providerType) query.providerType = providerType;
+    if (search) {
+      const pattern = new RegExp(search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+      query.$or = [{ toAddress: pattern }, { fromAddress: pattern }, { providerMessageId: pattern }];
+    }
+
+    const [messages, total] = await Promise.all([
+      Message.find(query).sort({ createdAt: -1 }).skip(skip).limit(limit),
+      Message.countDocuments(query)
+    ]);
+
+    res.json({ messages, total, limit, skip });
+  })
+);
+
+messagesRouter.post(
+  '/',
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const { credentialId, type = 'text', to } = req.body ?? {};
+
+    if (!credentialId || !to) {
+      return res.status(400).json({ error: 'credentialId and to are required' });
+    }
+
+    const credential = await Credential.findOne({
+      _id: credentialId,
+      organizationId: req.session.organizationId
+    }).populate('providerId');
+
+    if (!credential) {
+      return res.status(404).json({ error: 'Credential not found' });
+    }
+
+    const providerType = credential.providerId.type;
+
+    let requiredFields;
+    try {
+      requiredFields = getMessageTypeFields(providerType, type).fields;
+    } catch (error) {
+      return res.status(400).json({ error: error.message });
+    }
+
+    // templateVariables is optional even when the type declares it — a
+    // template with no placeholders needs none.
+    const missing = requiredFields.filter(
+      (field) => !['caption', 'filename', 'templateVariables'].includes(field) && !req.body[field]
+    );
+    if (missing.length > 0) {
+      return res.status(400).json({ error: `Missing required fields: ${missing.join(', ')}` });
+    }
+
+    const outbound = buildOutboundMessage(providerType, type, req.body);
+
+    const message = await Message.create({
+      organizationId: req.session.organizationId,
+      providerId: credential.providerId.id,
+      credentialId: credential.id,
+      providerType,
+      direction: 'outbound',
+      toAddress: to,
+      type,
+      payload: outbound,
+      status: 'queued',
+      events: [{ status: 'queued' }],
+      sentByUserId: req.session.userId
+    });
+
+    try {
+      const provider = instantiateProvider(credential, providerType);
+      const result = await provider.send(outbound);
+
+      message.status = result.status === 'queued' ? 'sent' : result.status;
+      message.providerMessageId = result.messageId ?? null;
+      message.events.push({ status: message.status, detail: { messageId: result.messageId ?? null } });
+      await message.save();
+
+      res.status(201).json(message);
+    } catch (error) {
+      message.status = 'failed';
+      message.error = { message: error.message };
+      message.events.push({ status: 'failed', detail: { message: error.message } });
+      await message.save();
+
+      // 502: the request was valid, the upstream provider rejected it. The
+      // message row is still returned so the UI can show what was attempted.
+      res.status(502).json({ error: error.message, message });
+    }
+  })
+);
+
+messagesRouter.get(
+  '/:id',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const message = await Message.findOne({ _id: req.params.id, organizationId: req.session.organizationId });
+    if (!message) {
+      return res.status(404).json({ error: 'Message not found' });
+    }
+    res.json(message);
+  })
+);

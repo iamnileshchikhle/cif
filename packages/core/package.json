@@ -5,7 +5,19 @@
   "type": "module",
   "main": "src/index.js",
   "private": true,
+  "exports": {
+    ".": "./src/index.js",
+    "./template-capabilities": "./src/template-capabilities.js",
+    "./template-validation": "./src/template-validation.js",
+    "./provider-credential-fields": "./src/provider-credential-fields.js",
+    "./message-capabilities": "./src/message-capabilities.js"
+  },
   "scripts": {
     "test": "node --test"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.14",
+    "telegraf": "^4.16.3",
+    "twilio": "^5.2.2"
   }
 }
