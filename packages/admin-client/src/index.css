@@ -44,6 +44,13 @@
   box-sizing: border-box;
 }
 
+html {
+  /* Always reserve the scrollbar gutter. Without this, moving between a page
+     that scrolls and one that doesn't makes the scrollbar appear/disappear,
+     and the entire layout jumps sideways by its width. */
+  scrollbar-gutter: stable;
+}
+
 body {
   margin: 0;
   background-color: var(--paper);
