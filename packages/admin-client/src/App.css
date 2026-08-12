@@ -491,6 +491,58 @@ textarea.box {
   white-space: nowrap;
 }
 
+/* ---------- Credentials tabs ---------- */
+
+.tab-count {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.tab-bar button.active .tab-count {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.provider-help {
+  background: var(--surface-2);
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+  padding: 0.7rem 0.9rem;
+  margin: 0.9rem 0;
+  font-size: 0.83rem;
+}
+
+.provider-help ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+  color: var(--ink-muted);
+}
+
+.provider-help li {
+  margin-bottom: 0.2rem;
+}
+
+.credential-form {
+  margin-top: 1.4rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+
+.credential-form h3 {
+  margin: 0 0 0.8rem;
+  font-size: 1rem;
+}
+
+.credential-form .form-grid {
+  margin-bottom: 0.9rem;
+}
+
 .new-key-panel {
   background: var(--success-bg);
   border: 1px solid var(--success);
