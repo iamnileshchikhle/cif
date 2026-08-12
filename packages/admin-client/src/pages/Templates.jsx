@@ -176,7 +176,6 @@ export function Templates() {
 
   return (
     <div>
-      <h2>Templates</h2>
       {error && <p className="form-error">{error}</p>}
 
       <div className="two-col">

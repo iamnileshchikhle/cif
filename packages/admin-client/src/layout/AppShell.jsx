@@ -1,29 +1,65 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
+import HubOutlined from '@mui/icons-material/HubOutlined';
+import VpnKeyOutlined from '@mui/icons-material/VpnKeyOutlined';
+import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
+import SendOutlined from '@mui/icons-material/SendOutlined';
+import ForumOutlined from '@mui/icons-material/ForumOutlined';
+import WebhookOutlined from '@mui/icons-material/WebhookOutlined';
+import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOutlined';
+import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
+import ChevronLeft from '@mui/icons-material/ChevronLeft';
+import ChevronRight from '@mui/icons-material/ChevronRight';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAppearance } from '../context/AppearanceContext.jsx';
+import { ProfileMenu } from './ProfileMenu.jsx';
 
-// `short` is what shows in the collapsed rail — an initial rather than an icon,
-// since the app has no icon set and adding one for this isn't worth a dependency.
+// Imported one icon per path rather than from the package root — the barrel
+// pulls in the whole ~10k icon set, which makes the dev server crawl.
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', short: 'D', end: true },
-  { to: '/providers', label: 'Providers', short: 'P' },
-  { to: '/credentials', label: 'Credentials', short: 'C' },
-  { to: '/templates', label: 'Templates', short: 'T' },
-  { to: '/compose', label: 'Compose', short: 'Co' },
-  { to: '/messages', label: 'Messages', short: 'M' },
-  { to: '/webhooks', label: 'Webhooks', short: 'W' },
-  { to: '/settings', label: 'Settings', short: 'S' }
+  { to: '/', label: 'Dashboard', Icon: DashboardOutlined, end: true },
+  { to: '/providers', label: 'Providers', Icon: HubOutlined },
+  { to: '/credentials', label: 'Credentials', Icon: VpnKeyOutlined },
+  { to: '/templates', label: 'Templates', Icon: DescriptionOutlined },
+  { to: '/compose', label: 'Compose', Icon: SendOutlined },
+  { to: '/messages', label: 'Messages', Icon: ForumOutlined },
+  { to: '/webhooks', label: 'Webhooks', Icon: WebhookOutlined }
 ];
 
-const SUPERADMIN_NAV_ITEM = { to: '/platform', label: 'Platform Admin', short: 'PA' };
+const SUPERADMIN_NAV_ITEM = { to: '/platform', label: 'Platform Admin', Icon: AdminPanelSettingsOutlined };
+
+// Settings sits last, after Platform Admin, so the ordering doesn't change
+// depending on who is signed in.
+const SETTINGS_NAV_ITEM = { to: '/settings', label: 'Settings', Icon: SettingsOutlined };
 
 const STORAGE_KEY = 'cif.nav.collapsed';
 
+// Pages reachable from somewhere other than the sidebar still need a topbar
+// heading, so titles live in their own map rather than being derived from NAV_ITEMS.
+const PAGE_TITLES = {
+  '/': 'Dashboard',
+  '/providers': 'Providers',
+  '/credentials': 'Credentials',
+  '/templates': 'Templates',
+  '/compose': 'Compose',
+  '/messages': 'Messages',
+  '/webhooks': 'Webhooks',
+  '/settings': 'Settings',
+  '/platform': 'Platform Admin',
+  '/profile': 'Your profile'
+};
+
 export function AppShell() {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const { appearance } = useAppearance();
-  const navItems = user.isPlatformSuperadmin ? [...NAV_ITEMS, SUPERADMIN_NAV_ITEM] : NAV_ITEMS;
+  const { pathname } = useLocation();
+
+  // Superadmins belong to no organization, so every org-scoped screen would
+  // just show "not attached to an organization". Show them only what works.
+  const navItems = user.isPlatformSuperadmin
+    ? [SUPERADMIN_NAV_ITEM]
+    : [...NAV_ITEMS, SETTINGS_NAV_ITEM];
 
   // Read synchronously on first render so the sidebar doesn't flash open
   // before a stored "collapsed" preference is applied.
@@ -39,7 +75,7 @@ export function AppShell() {
     try {
       window.localStorage.setItem(STORAGE_KEY, String(collapsed));
     } catch {
-      // Private browsing can reject writes; the toggle still works for this session.
+      // Private browsing can reject writes; the toggle still works this session.
     }
   }, [collapsed]);
 
@@ -58,18 +94,16 @@ export function AppShell() {
         </div>
 
         <nav>
-          {navItems.map((item) => (
+          {navItems.map(({ to, label, Icon, end }) => (
             <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              title={collapsed ? item.label : undefined}
+              key={to}
+              to={to}
+              end={end}
+              title={collapsed ? label : undefined}
               className={({ isActive }) => (isActive ? 'nav-item active' : 'nav-item')}
             >
-              <span className="nav-short" aria-hidden="true">
-                {item.short}
-              </span>
-              <span className="nav-label">{item.label}</span>
+              <Icon className="nav-icon" fontSize="small" />
+              <span className="nav-label">{label}</span>
             </NavLink>
           ))}
         </nav>
@@ -82,24 +116,15 @@ export function AppShell() {
           aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'}
           title={collapsed ? 'Expand navigation' : 'Collapse navigation'}
         >
-          <span aria-hidden="true">{collapsed ? '»' : '«'}</span>
+          {collapsed ? <ChevronRight fontSize="small" /> : <ChevronLeft fontSize="small" />}
           {!collapsed && <span className="nav-label">Collapse</span>}
         </button>
       </aside>
 
       <div className="shell-main">
         <header className="shell-topbar">
-          <span className="shell-user">
-            {user.email}{' '}
-            {user.isPlatformSuperadmin ? (
-              <span className="pill warning">superadmin</span>
-            ) : (
-              <span className="pill neutral">{user.role}</span>
-            )}
-          </span>
-          <button type="button" className="btn" onClick={logout}>
-            Sign out
-          </button>
+          <h1 className="shell-page-title">{PAGE_TITLES[pathname] ?? productName}</h1>
+          <ProfileMenu />
         </header>
         <main className="shell-content">
           <Outlet />

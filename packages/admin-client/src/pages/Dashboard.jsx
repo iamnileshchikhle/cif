@@ -36,7 +36,6 @@ export function Dashboard() {
   if (error) {
     return (
       <div>
-        <h2>Dashboard</h2>
         <p className="form-error">{error}</p>
       </div>
     );
@@ -45,7 +44,6 @@ export function Dashboard() {
   if (!data) {
     return (
       <div>
-        <h2>Dashboard</h2>
         <p className="muted">Loading…</p>
       </div>
     );
@@ -59,7 +57,6 @@ export function Dashboard() {
 
   return (
     <div>
-      <h2>Dashboard</h2>
       <p className="muted">
         Signed in as {user.email}
         {usage.planName ? ` · ${usage.planName} plan` : ''}

@@ -31,7 +31,6 @@ export function PlatformAdmin() {
   if (!user.isPlatformSuperadmin) {
     return (
       <div>
-        <h2>Platform Admin</h2>
         <p className="muted">This area is only available to platform superadmins.</p>
       </div>
     );
@@ -52,7 +51,6 @@ export function PlatformAdmin() {
 
   return (
     <div>
-      <h2>Platform Admin</h2>
       <p className="muted">Every organization on this deployment. Suspending one blocks its writes immediately; existing data stays readable.</p>
 
       {error && <p className="form-error">{error}</p>}

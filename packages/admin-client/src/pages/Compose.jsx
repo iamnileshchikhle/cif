@@ -105,7 +105,6 @@ export function Compose() {
   if (!isAdmin) {
     return (
       <div>
-        <h2>Compose</h2>
         <p className="muted">Only admins can send messages.</p>
       </div>
     );
@@ -113,7 +112,6 @@ export function Compose() {
 
   return (
     <div>
-      <h2>Compose</h2>
       <p className="muted">Send a message through a configured provider. Every send is recorded on the Messages screen.</p>
 
       {error && <p className="form-error">{error}</p>}

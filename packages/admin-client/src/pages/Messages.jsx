@@ -59,7 +59,6 @@ export function Messages() {
 
   return (
     <div>
-      <h2>Messages</h2>
       <p className="muted">Every send and inbound message for your organization. Select a row to see its delivery timeline.</p>
 
       {error && <p className="form-error">{error}</p>}

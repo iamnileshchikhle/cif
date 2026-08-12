@@ -15,6 +15,7 @@ import { platformRouter } from './routes/platform.js';
 import { apiKeysRouter } from './routes/apiKeys.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { settingsRouter } from './routes/settings.js';
+import { profileRouter } from './routes/profile.js';
 import { blockIfSuspended } from './lib/entitlements.js';
 import { apiKeyAuth, isApiKeyRequest } from './middleware/apiKeyAuth.js';
 
@@ -65,6 +66,8 @@ export function createApp({ sessionSecret, clientOrigin }) {
   app.use('/api/api-keys', blockIfSuspended, apiKeysRouter);
   app.use('/api/dashboard', dashboardRouter);
   app.use('/api/settings', blockIfSuspended, settingsRouter);
+  // Not org-scoped: a superadmin has no organization but still has a profile.
+  app.use('/api/profile', profileRouter);
 
   app.use((req, res) => {
     res.status(404).json({ error: 'Not found' });

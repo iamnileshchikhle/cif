@@ -13,6 +13,7 @@ import { Compose } from './pages/Compose.jsx';
 import { Messages } from './pages/Messages.jsx';
 import { Webhooks } from './pages/Webhooks.jsx';
 import { Settings } from './pages/Settings.jsx';
+import { Profile } from './pages/Profile.jsx';
 import { PlatformAdmin } from './pages/PlatformAdmin.jsx';
 import './App.css';
 
@@ -34,6 +35,9 @@ export default function App() {
                 <Route path="messages" element={<Messages />} />
                 <Route path="webhooks" element={<Webhooks />} />
                 <Route path="settings" element={<Settings />} />
+                {/* Not in the sidebar — reached from the profile menu, and
+                    available to superadmins who have no org-scoped screens. */}
+                <Route path="profile" element={<Profile />} />
                 <Route path="platform" element={<PlatformAdmin />} />
               </Route>
             </Route>

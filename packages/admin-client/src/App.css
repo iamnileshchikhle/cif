@@ -68,6 +68,15 @@
   letter-spacing: 0.03em;
 }
 
+/* Explanatory text under an input — a sentence, not a label, so it opts out
+   of the uppercase label styling above. */
+.field .field-hint {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 .field input,
 .inline-form input,
 .inline-form select {
@@ -155,11 +164,13 @@
   flex-direction: column;
   gap: 1.2rem;
   /* Sticky rather than static, so the menu stays put on long pages like
-     Messages instead of scrolling away with the content. */
+     Messages instead of scrolling away with the content. height (not
+     max-height) plus the default stretch alignment keeps the panel full
+     height — align-self: start would shrink it to fit its items, leaving
+     bare background below the last link. */
   position: sticky;
   top: 0;
-  align-self: start;
-  max-height: 100vh;
+  height: 100vh;
   overflow-y: auto;
 }
 
@@ -202,17 +213,14 @@
   font-weight: 600;
 }
 
-/* The initial only stands in for the label once collapsed. */
-.nav-short {
-  display: none;
-  min-width: 1.4rem;
-  text-align: center;
-  font-weight: 700;
-  font-size: 0.78rem;
+.nav-icon {
+  flex-shrink: 0;
+  opacity: 0.75;
 }
 
-.shell.collapsed .nav-short {
-  display: inline-block;
+.nav-item.active .nav-icon {
+  opacity: 1;
+  color: var(--accent);
 }
 
 .shell.collapsed .nav-label {
@@ -257,17 +265,195 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.7rem 1.2rem;
+  padding: 0.55rem 1.2rem;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
+  /* Stays put while the page scrolls, matching the full-height sidebar. */
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  min-height: 56px;
 }
 
-.shell-user {
+.shell-page-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Profile menu -------------------------------------------------------- */
+
+.profile-menu {
+  position: relative;
+}
+
+.profile-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.25rem 0.5rem 0.25rem 0.3rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.profile-trigger:hover,
+.profile-trigger[aria-expanded='true'] {
+  background: var(--surface-2);
+  border-color: var(--line);
+}
+
+.profile-trigger-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.profile-name {
   font-size: 0.85rem;
+  font-weight: 600;
+  max-width: 16ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-role,
+.profile-email {
+  font-size: 0.72rem;
   color: var(--ink-muted);
+}
+
+.profile-trigger .chevron {
+  color: var(--ink-muted);
+  transition: transform 0.15s ease;
+}
+
+.profile-trigger .chevron.open {
+  transform: rotate(180deg);
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.avatar.large {
+  width: 40px;
+  height: 40px;
+  font-size: 0.9rem;
+}
+
+.avatar.xl {
+  width: 64px;
+  height: 64px;
+  font-size: 1.4rem;
+}
+
+.profile-dropdown {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 30;
+  min-width: 230px;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.profile-dropdown-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.6rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.25rem;
+}
+
+.profile-dropdown button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-dropdown button:hover {
+  background: var(--surface-2);
+}
+
+.profile-dropdown button.danger {
+  color: var(--critical);
+}
+
+.profile-dropdown button svg {
+  color: var(--ink-muted);
+}
+
+.profile-dropdown button.danger svg {
+  color: inherit;
+}
+
+/* Vertical form layout. Kept off the bare `.field` rule so existing screens,
+   which space their fields through their own containers, aren't disturbed. */
+.stacked-form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  max-width: 380px;
+}
+
+/* Inputs fill the column; the submit button stays its natural width. */
+.stacked-form .field {
+  align-self: stretch;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem 0 1.2rem;
+}
+
+.profile-header-name {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.profile-header-meta {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
 }
 
 .shell-content {

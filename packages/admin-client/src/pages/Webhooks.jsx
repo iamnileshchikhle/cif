@@ -31,7 +31,6 @@ export function Webhooks() {
 
   return (
     <div>
-      <h2>Webhooks</h2>
       <p className="muted">
         Paste a callback URL into your provider&apos;s dashboard so it can report delivery status and inbound messages back to CIF.
       </p>

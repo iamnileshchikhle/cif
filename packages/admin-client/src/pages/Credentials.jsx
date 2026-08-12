@@ -144,7 +144,6 @@ export function Credentials() {
 
   return (
     <div>
-      <h2>Credentials</h2>
       <p className="muted">Secret fields are encrypted at rest and never shown in full after creation.</p>
 
       <div className="tab-bar">

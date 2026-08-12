@@ -19,7 +19,6 @@ export function Providers() {
 
   return (
     <div>
-      <h2>Providers</h2>
       <p className="muted">The channels CIF can send through, and whether your plan and credentials have them ready.</p>
 
       {error && <p className="form-error">{error}</p>}

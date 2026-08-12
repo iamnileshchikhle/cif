@@ -32,7 +32,17 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
-  return <AuthContext.Provider value={{ user, loading, login, signup, logout }}>{children}</AuthContext.Provider>;
+  // Called after the user edits their own profile, so the topbar picks up the
+  // new display name without a page reload.
+  const refreshUser = useCallback(async () => {
+    const current = await api.get('/auth/me');
+    setUser(current);
+    return current;
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ user, loading, login, signup, logout, refreshUser }}>{children}</AuthContext.Provider>
+  );
 }
 
 export function useAuth() {

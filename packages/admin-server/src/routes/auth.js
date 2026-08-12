@@ -17,6 +17,7 @@ function startSession(req, user) {
 
       req.session.userId = user.id;
       req.session.email = user.email;
+      req.session.name = user.name ?? '';
       req.session.role = user.role;
       req.session.organizationId = user.organizationId ? user.organizationId.toString() : null;
       req.session.isPlatformSuperadmin = user.isPlatformSuperadmin;
@@ -124,6 +125,7 @@ authRouter.get('/me', requireAuth, (req, res) => {
   res.json({
     id: req.session.userId,
     email: req.session.email,
+    name: req.session.name ?? '',
     role: req.session.role,
     organizationId: req.session.organizationId ?? null,
     isPlatformSuperadmin: Boolean(req.session.isPlatformSuperadmin)

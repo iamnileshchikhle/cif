@@ -63,7 +63,9 @@ export function AppearanceProvider({ children }) {
   const [appearance, setAppearance] = useState(FALLBACK);
 
   const refresh = useCallback(() => {
-    if (!user) return;
+    // Appearance is per-organization, and a superadmin belongs to none — the
+    // request would always 403, so don't make it.
+    if (!user || user.isPlatformSuperadmin) return;
     api
       .get('/settings/appearance')
       .then((data) => setAppearance({ ...FALLBACK, ...data }))
