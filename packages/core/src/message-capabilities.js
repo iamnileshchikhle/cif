@@ -24,7 +24,12 @@ export const MESSAGE_CAPABILITIES = {
     toLabel: 'Recipient email address',
     toPlaceholder: 'customer@example.com',
     messageTypes: {
-      text: { label: 'Email', fields: ['subject', 'text'] }
+      text: { label: 'Email', fields: ['subject', 'text'] },
+      // Unlike WhatsApp — where Meta stores the template and we send a
+      // reference to it — these providers have no server-side template
+      // concept. We render our own stored template locally and send the
+      // resulting plain text.
+      template: { label: 'From template', fields: ['templateName', 'templateVariables'], rendersLocally: true }
     }
   },
   sms: {
@@ -32,7 +37,8 @@ export const MESSAGE_CAPABILITIES = {
     toLabel: 'Recipient phone number',
     toPlaceholder: '+919876543210',
     messageTypes: {
-      text: { label: 'Text', fields: ['text'] }
+      text: { label: 'Text', fields: ['text'] },
+      template: { label: 'From template', fields: ['templateName', 'templateVariables'], rendersLocally: true }
     }
   },
   telegram: {
@@ -40,10 +46,20 @@ export const MESSAGE_CAPABILITIES = {
     toLabel: 'Chat ID',
     toPlaceholder: '123456789',
     messageTypes: {
-      text: { label: 'Text', fields: ['text'] }
+      text: { label: 'Text', fields: ['text'] },
+      template: { label: 'From template', fields: ['templateName', 'templateVariables'], rendersLocally: true }
     }
   }
 };
+
+// Substitutes {{1}}, {{2}}, … in a stored template body with the supplied
+// values. Used for providers that have no server-side template support.
+export function renderTemplateBody(body, values = []) {
+  return (body || '').replace(/\{\{\s*(\d+)\s*\}\}/g, (match, n) => {
+    const value = values[Number(n) - 1];
+    return value === undefined || value === '' ? match : String(value);
+  });
+}
 
 export function getMessageCapabilities(providerType) {
   const capabilities = MESSAGE_CAPABILITIES[providerType];

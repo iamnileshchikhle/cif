@@ -1,25 +1,40 @@
 import { Router } from 'express';
-import { getMessageTypeFields } from 'cif';
+import { getMessageTypeFields, renderTemplateBody } from 'cif';
 import { Message } from '../models/Message.js';
 import { Credential } from '../models/Credential.js';
+import { Template } from '../models/Template.js';
 import { requireAuth, requireRole, requireOrg } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { sendThroughPipeline } from '../lib/sendPipeline.js';
+import { requireMessageQuota } from '../lib/entitlements.js';
+import { notifyMessageFailure } from '../lib/notifications.js';
 
 export const messagesRouter = Router();
 
 messagesRouter.use(requireOrg);
 
 // Translates the Compose form's flat body into the shape each provider's
-// send() actually expects.
-function buildOutboundMessage(providerType, messageType, body) {
+// send() actually expects. `template` is the rendered stored template when
+// the provider has no server-side template support.
+function buildOutboundMessage(providerType, messageType, body, template) {
   const base = { to: body.to, type: messageType };
 
   if (providerType === 'email') {
+    if (messageType === 'template') {
+      return {
+        ...base,
+        type: 'text', // EmailProvider only knows how to send a subject + body
+        subject: body.subject || template.subject,
+        text: renderTemplateBody(template.body, body.templateVariables)
+      };
+    }
     return { ...base, subject: body.subject, text: body.text };
   }
 
   if (providerType === 'sms' || providerType === 'telegram') {
+    if (messageType === 'template') {
+      return { ...base, type: 'text', text: renderTemplateBody(template.body, body.templateVariables) };
+    }
     return { ...base, text: body.text };
   }
 
@@ -76,6 +91,7 @@ messagesRouter.get(
 messagesRouter.post(
   '/',
   requireRole('admin'),
+  requireMessageQuota,
   asyncHandler(async (req, res) => {
     const { credentialId, type = 'text', to } = req.body ?? {};
 
@@ -110,7 +126,26 @@ messagesRouter.post(
       return res.status(400).json({ error: `Missing required fields: ${missing.join(', ')}` });
     }
 
-    const outbound = buildOutboundMessage(providerType, type, req.body);
+    // Providers without server-side templates need the stored template
+    // resolved and rendered here. WhatsApp doesn't — Meta holds the template
+    // and we just send a reference to it by name.
+    let template = null;
+    if (type === 'template' && getMessageTypeFields(providerType, type).rendersLocally) {
+      template = await Template.findOne({
+        organizationId: req.session.organizationId,
+        providerType,
+        name: req.body.templateName
+      });
+
+      if (!template) {
+        return res.status(400).json({ error: `No ${providerType} template named "${req.body.templateName}"` });
+      }
+      if (!template.body?.trim()) {
+        return res.status(400).json({ error: `Template "${template.name}" has no body to send` });
+      }
+    }
+
+    const outbound = buildOutboundMessage(providerType, type, req.body, template);
 
     const message = await Message.create({
       organizationId: req.session.organizationId,
@@ -146,6 +181,8 @@ messagesRouter.post(
       message.error = { message: error.message };
       message.events.push({ status: 'failed', detail: { message: error.message } });
       await message.save();
+
+      notifyMessageFailure({ organizationId: req.session.organizationId, message, error });
 
       // 502: the request was valid, the upstream provider rejected it. The
       // message row is still returned so the UI can show what was attempted.

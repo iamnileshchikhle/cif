@@ -1,6 +1,7 @@
 import { TEMPLATE_PROVIDER_TYPES } from 'cif';
 import { Organization } from '../models/Organization.js';
 import { User } from '../models/User.js';
+import { Message } from '../models/Message.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 
 // 402 Payment Required is the correct status here — the request is
@@ -50,6 +51,42 @@ export const blockIfSuspended = asyncHandler(async (req, res, next) => {
     });
   }
 
+  next();
+});
+
+// Enforces the plan's monthly send allowance. Counts outbound messages in the
+// current calendar month — blocked/failed attempts included, since they still
+// consumed an attempt against the provider.
+export const requireMessageQuota = asyncHandler(async (req, res, next) => {
+  const organization = await Organization.findById(req.session.organizationId).populate('planId');
+  if (!organization?.planId) {
+    return res.status(402).json({ error: 'This organization has no active plan yet — choose a plan before sending.' });
+  }
+
+  const limit = organization.planId.maxMessagesPerMonth;
+  if (limit === null || limit === undefined) {
+    req.organization = organization;
+    return next();
+  }
+
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+
+  const used = await Message.countDocuments({
+    organizationId: organization.id,
+    direction: 'outbound',
+    createdAt: { $gte: monthStart }
+  });
+
+  if (used >= limit) {
+    return res.status(402).json({
+      error: `Your ${organization.planId.name} plan includes ${limit.toLocaleString()} messages per month and you've used ${used.toLocaleString()}. Upgrade to send more.`,
+      usage: { used, limit }
+    });
+  }
+
+  req.organization = organization;
   next();
 });
 

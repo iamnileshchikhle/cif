@@ -23,6 +23,9 @@ export function createApp({ sessionSecret, clientOrigin }) {
 
   app.use(cors({ origin: clientOrigin, credentials: true }));
   app.use(express.json());
+  // Twilio posts webhooks as application/x-www-form-urlencoded, not JSON —
+  // without this its delivery receipts arrive as an empty body.
+  app.use(express.urlencoded({ extended: false }));
 
   const sessionMiddleware = session({
     name: 'cif.sid',

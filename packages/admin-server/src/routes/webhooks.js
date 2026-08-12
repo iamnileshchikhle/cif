@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { WhatsAppProvider } from 'cif';
+import { WhatsAppProvider, SmsProvider, TelegramProvider } from 'cif';
 import { Credential } from '../models/Credential.js';
 import { Message } from '../models/Message.js';
 import { WebhookEvent } from '../models/WebhookEvent.js';
@@ -15,6 +15,14 @@ function isProgression(current, incoming) {
   if (current === 'failed') return false;
   return (STATUS_RANK[incoming] ?? -1) > (STATUS_RANK[current] ?? -1);
 }
+
+// Each provider posts a different payload shape; each normalizes it to
+// { messages, statuses }. Email is absent on purpose — SMTP has no webhook.
+const WEBHOOK_PARSERS = {
+  whatsapp: (body) => WhatsAppProvider.parseWebhookEvent(body),
+  sms: (body) => SmsProvider.parseWebhookEvent(body),
+  telegram: (body) => TelegramProvider.parseWebhookEvent(body)
+};
 
 /* ------------------------------------------------------------------ *
  * Public receiver — called by the provider, never by a logged-in user.
@@ -69,12 +77,14 @@ webhookReceiverRouter.post(
       eventType: 'unknown'
     });
 
-    if (providerType !== 'whatsapp') {
-      // Other providers post different shapes; stored raw until implemented.
+    const parse = WEBHOOK_PARSERS[providerType];
+    if (!parse) {
+      // Email (SMTP) has no webhook mechanism — nothing to parse, but the
+      // raw event is still stored above.
       return res.status(200).json({ received: true, parsed: false });
     }
 
-    const { messages, statuses } = WhatsAppProvider.parseWebhookEvent(req.body ?? {});
+    const { messages, statuses } = parse(req.body ?? {});
 
     for (const status of statuses) {
       const message = await Message.findOne({ providerMessageId: status.id, organizationId });

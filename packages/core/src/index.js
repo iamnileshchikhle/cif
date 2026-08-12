@@ -10,7 +10,7 @@ export { TEMPLATE_CAPABILITIES, TEMPLATE_PROVIDER_TYPES, getTemplateCapabilities
 export { validateTemplatePayload, assertValidForSubmission, extractVariableNumbers } from './template-validation.js';
 export { WhatsAppTemplateManager } from './providers/whatsapp-templates.js';
 export { PROVIDER_CREDENTIAL_FIELDS, getProviderCredentialFields } from './provider-credential-fields.js';
-export { MESSAGE_CAPABILITIES, getMessageCapabilities, getMessageTypeFields } from './message-capabilities.js';
+export { MESSAGE_CAPABILITIES, getMessageCapabilities, getMessageTypeFields, renderTemplateBody } from './message-capabilities.js';
 export { createLoggerPlugin } from './plugins/logger.js';
 export { createRetryPlugin } from './plugins/retry.js';
 export { createAnalyticsPlugin } from './plugins/analytics.js';

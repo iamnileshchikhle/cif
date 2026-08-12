@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
+import { TEMPLATE_CAPABILITIES } from 'cif/template-capabilities';
 import { extractVariableNumbers } from 'cif/template-validation';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
@@ -48,11 +49,15 @@ export function Compose() {
     }
   }, [capabilities, messageType]);
 
-  // Approved templates for this provider, for the template picker.
-  const usableTemplates = useMemo(
-    () => templates.filter((t) => t.providerType === credential?.providerType && t.status === 'approved'),
-    [templates, credential]
-  );
+  // Sendable templates for this provider. What counts as "ready" differs:
+  // WhatsApp needs Meta's approval, while the others are simply marked active
+  // — filtering everything on 'approved' would show none for those.
+  const usableTemplates = useMemo(() => {
+    if (!credential) return [];
+    const requiresApproval = TEMPLATE_CAPABILITIES[credential.providerType]?.requiresApproval;
+    const readyStatus = requiresApproval ? 'approved' : 'active';
+    return templates.filter((t) => t.providerType === credential.providerType && t.status === readyStatus);
+  }, [templates, credential]);
 
   const selectedTemplate = useMemo(
     () => usableTemplates.find((t) => t.name === form.templateName) ?? null,
@@ -170,12 +175,17 @@ export function Compose() {
                         <option value="">Choose an approved template…</option>
                         {usableTemplates.map((t) => (
                           <option key={t._id} value={t.name}>
-                            {t.name} ({t.language})
+                            {/* Only WhatsApp templates carry a language */}
+                            {t.language ? `${t.name} (${t.language})` : t.name}
                           </option>
                         ))}
                       </select>
                       {usableTemplates.length === 0 && (
-                        <span className="muted">No approved templates for this provider yet — approval comes from the provider, not us.</span>
+                        <span className="muted">
+                          {TEMPLATE_CAPABILITIES[credential.providerType]?.requiresApproval
+                            ? 'No approved templates yet — WhatsApp templates must be approved by Meta first.'
+                            : 'No active templates yet — mark one active on the Templates screen.'}
+                        </span>
                       )}
                     </div>
                   );

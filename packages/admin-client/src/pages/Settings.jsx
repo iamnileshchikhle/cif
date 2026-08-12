@@ -274,8 +274,8 @@ function Notifications() {
       </label>
 
       <p className="muted">
-        These preferences are saved, but alert emails aren&apos;t being delivered yet — that needs a scheduled job to watch for failures,
-        which isn&apos;t built. Failures are visible on the Messages screen in the meantime.
+        Failure alerts are sent over your own configured Email credential, so one must exist on the Credentials screen for them to
+        arrive. Webhook error alerts aren&apos;t wired up yet.
       </p>
 
       {isAdmin && (

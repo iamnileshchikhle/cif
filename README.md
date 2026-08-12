@@ -37,10 +37,11 @@ API across all of them.
 |---|---|
 | **4 providers** | WhatsApp (Cloud API), Email (SMTP), SMS (Twilio), Telegram |
 | **Multi-tenancy** | Organizations with full data isolation |
-| **Plans & licensing** | Per-plan channel entitlements — a plan without `email` is blocked from creating email credentials or templates |
+| **Plans & licensing** | Per-plan channel entitlements and enforced monthly send limits |
 | **Message lifecycle** | Send → delivery receipt → read, with a per-message timeline |
-| **Webhooks** | Public receiver for delivery receipts and inbound messages |
-| **Templates** | Per-provider fields; WhatsApp templates are submitted to Meta for real approval |
+| **Webhooks** | Public receiver for delivery receipts and inbound messages (WhatsApp, Twilio, Telegram) |
+| **Templates** | Per-provider fields; WhatsApp goes to Meta for approval, others render locally |
+| **Alerts** | Failed sends email you, over your own configured Email credential |
 | **Plugin system** | Logger, Retry (exponential backoff), Analytics |
 | **API keys** | Bearer-token auth for programmatic access |
 | **Audit log** | Automatic record of credential, user, billing, key and settings changes |
@@ -252,11 +253,11 @@ success. **MongoDB must be running.**
 Being explicit, because "works" and "production-ready" are different things:
 
 **Functional gaps**
-- **Monthly message limits aren't enforced** — `maxMessagesPerMonth` is displayed but doesn't block sends
 - **No payment gateway** — plan changes take effect immediately without charging
-- **Notification emails aren't delivered** — preferences save, but nothing watches for failures
-- Webhook parsing is implemented for WhatsApp only; other providers' events are stored raw
 - Logo/favicon are URLs, not uploads (needs object storage)
+- Webhook *error* alerts aren't wired up (failure alerts are)
+- Email has no webhook — SMTP offers no delivery callback, so email sends have
+  no delivered/read status the way WhatsApp and SMS do
 
 **Production hardening — not started**
 - No rate limiting, security review, or load testing
@@ -279,7 +280,8 @@ Being explicit, because "works" and "production-ready" are different things:
 | Plugin system — logger, retry, analytics | ✅ Done |
 | Admin console — multi-tenancy, billing, all screens | ✅ Done |
 | Email · SMS · Telegram providers | ✅ Done |
-| Payment gateway + usage enforcement | ⬜ Next |
+| Usage enforcement, cross-provider webhooks & templates, failure alerts | ✅ Done |
+| Payment gateway | ⬜ Next |
 | Production hardening | ⬜ Not started |
 | Slack · Microsoft Teams | ⬜ Future |
 
