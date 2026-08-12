@@ -10,7 +10,7 @@ const DEFAULT_RETRYABLE = (error) => {
   return status >= 500;
 };
 
-export function createRetryPlugin({ attempts = 3, baseDelayMs = 200, isRetryable = DEFAULT_RETRYABLE, sleep } = {}) {
+export function createRetryPlugin({ attempts = 3, baseDelayMs = 200, isRetryable = DEFAULT_RETRYABLE, sleep, onRetry } = {}) {
   const wait = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
 
   return {
@@ -30,6 +30,11 @@ export function createRetryPlugin({ attempts = 3, baseDelayMs = 200, isRetryable
           if (attempt === attempts || !isRetryable(error)) {
             throw error;
           }
+
+          // Reported per failed attempt. The framework's onError hook only
+          // fires once retries are exhausted, so without this a caller can't
+          // tell a first-try success from one that needed three goes.
+          onRetry?.({ attempt, error, willRetry: true });
 
           // Exponential backoff: 200ms, 400ms, 800ms, …
           await wait(baseDelayMs * 2 ** (attempt - 1));

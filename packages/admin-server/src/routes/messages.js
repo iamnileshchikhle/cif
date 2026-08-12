@@ -4,7 +4,7 @@ import { Message } from '../models/Message.js';
 import { Credential } from '../models/Credential.js';
 import { requireAuth, requireRole, requireOrg } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
-import { instantiateProvider } from '../lib/providerOptions.js';
+import { sendThroughPipeline } from '../lib/sendPipeline.js';
 
 export const messagesRouter = Router();
 
@@ -127,8 +127,13 @@ messagesRouter.post(
     });
 
     try {
-      const provider = instantiateProvider(credential, providerType);
-      const result = await provider.send(outbound);
+      const { result, failedAttempts } = await sendThroughPipeline({ credential, providerType, outbound });
+
+      // Surface retried attempts on the timeline — a send that only worked on
+      // the third try shouldn't look identical to one that worked first time.
+      for (const attempt of failedAttempts) {
+        message.events.push({ status: 'retrying', detail: { attempt: attempt.attempt, message: attempt.message }, occurredAt: attempt.at });
+      }
 
       message.status = result.status === 'queued' ? 'sent' : result.status;
       message.providerMessageId = result.messageId ?? null;

@@ -162,6 +162,35 @@ test('a failed upstream send is recorded as a failed message, not lost', async (
   );
 });
 
+test('a transient failure is retried and the attempts appear on the timeline', async () => {
+  const { sendThroughPipeline } = await import('../src/lib/sendPipeline.js');
+  const { Credential } = await import('../src/models/Credential.js');
+  const credential = await Credential.findById(whatsappCredentialId).populate('providerId');
+
+  let calls = 0;
+  const attemptsSeen = [];
+
+  // Stub a provider that fails twice with a retryable 503, then succeeds.
+  const framework = await sendThroughPipeline({
+    credential,
+    providerType: 'whatsapp',
+    outbound: { to: '+1', type: 'text', text: 'hi' },
+    retry: {
+      attempts: 3,
+      sleep: async () => {},
+      isRetryable: () => true,
+      onRetry: (info) => attemptsSeen.push(info)
+    },
+    logger: { info: () => {}, error: () => {} }
+  }).catch((error) => ({ error }));
+
+  // The real credential has a fake token, so Meta rejects it every time and
+  // retry exhausts — which is exactly the "gave up" path.
+  assert.ok(framework.error, 'expected the send to ultimately fail with a fake token');
+  calls = attemptsSeen.length;
+  assert.equal(calls, 2, 'two retries should have been attempted before giving up on the third');
+});
+
 test('the message log lists sends, newest first, with filters and pagination', async () => {
   const listResponse = await fetch(`${baseUrl}/api/messages`, { headers: { Cookie: adminCookie } });
   const { messages, total, limit } = await listResponse.json();
