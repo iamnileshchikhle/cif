@@ -1,379 +1,298 @@
-
-
 # Communication Integration Framework (CIF)
-
-[Communication Integration Framework — Internal Spec](https://claude.ai/code/artifact/14b66eed-ac2c-45f1-830d-9c448385f16b?via=auto_preview)
 
 > **Build Once. Connect Everywhere.**
 
-Communication Integration Framework (CIF) is an open-source, provider-agnostic Node.js framework designed to simplify the integration of business communication platforms into modern applications.
+CIF is an open-source, provider-agnostic Node.js framework for business communication, plus a
+multi-tenant admin console for configuring and operating it.
 
-Our mission is to provide a unified, extensible, and developer-friendly framework that enables applications to communicate seamlessly with customers through multiple communication providers. The first supported provider is the **Meta WhatsApp Cloud API**, with future support planned for Email, SMS, Telegram, Slack, Microsoft Teams, and other communication platforms.
+Instead of integrating WhatsApp, Email, SMS and Telegram separately — each with its own auth,
+payload shapes, webhook format and error handling — you integrate CIF once and use one consistent
+API across all of them.
 
----
+**Status:** `0.0.1-alpha` · working prototype, not production-hardened (see
+[What's not done](#whats-not-done)).
 
-## 📌 Project Information
-
-| Property                         | Value                                                 |
-| -------------------------------- | ----------------------------------------------------- |
-| **Project Name**                 | Communication Integration Framework                   |
-| **Short Name**                   | CIF                                                   |
-| **Tagline**                      | Build Once. Connect Everywhere.                       |
-| **Category**                     | Communication Integration Framework                   |
-| **Current Version**              | 0.0.1-alpha                                           |
-| **License**                      | MIT                                                   |
-| **Language**                     | JavaScript *(TypeScript planned for future releases)* |
-| **Runtime**                      | Node.js                                               |
-| **First Communication Provider** | Meta WhatsApp Cloud API                               |
+📐 [Design spec — flows, screens & schema](https://claude.ai/code/artifact/14b66eed-ac2c-45f1-830d-9c448385f16b?via=auto_preview)
 
 ---
 
-## 🎯 Vision
+## Contents
 
-To become the standard communication integration framework for Node.js applications by providing a unified architecture for integrating business communication providers.
+- [What's in the box](#whats-in-the-box)
+- [Architecture](#architecture)
+- [Quick start](#quick-start)
+- [Scripts](#scripts)
+- [The admin console](#the-admin-console)
+- [Providers](#providers)
+- [Using CIF as a library](#using-cif-as-a-library)
+- [API access](#api-access)
+- [Testing](#testing)
+- [What's not done](#whats-not-done)
 
 ---
 
-## 🚀 Mission
+## What's in the box
 
-Reduce business communication integration from weeks of development to minutes by providing a reusable, modular, and production-ready framework.
+| Capability | Detail |
+|---|---|
+| **4 providers** | WhatsApp (Cloud API), Email (SMTP), SMS (Twilio), Telegram |
+| **Multi-tenancy** | Organizations with full data isolation |
+| **Plans & licensing** | Per-plan channel entitlements — a plan without `email` is blocked from creating email credentials or templates |
+| **Message lifecycle** | Send → delivery receipt → read, with a per-message timeline |
+| **Webhooks** | Public receiver for delivery receipts and inbound messages |
+| **Templates** | Per-provider fields; WhatsApp templates are submitted to Meta for real approval |
+| **Plugin system** | Logger, Retry (exponential backoff), Analytics |
+| **API keys** | Bearer-token auth for programmatic access |
+| **Audit log** | Automatic record of credential, user, billing, key and settings changes |
 
 ---
 
-## 🌍 Long-Term Goal
+## Architecture
 
-Instead of integrating every communication platform individually, developers integrate **CIF** once and use a consistent API across multiple providers.
+An npm workspaces monorepo:
 
 ```
-Application
-      │
-      ▼
-Communication Integration Framework (CIF)
-      │
- ┌────┼───────────────┬───────────────┐
- │    │               │               │
-WhatsApp          Email            SMS
- │
-Meta Cloud API
-```
-
-Future providers:
-
-* Email
-* SMS
-* Telegram
-* Slack
-* Microsoft Teams
-* Custom Communication Providers
-
-> **Current Provider:** Meta WhatsApp Cloud API
-
----
-
-# Why CIF?
-
-Every application needs to communicate with users.
-
-Whether you're building:
-
-- CRM
-- ERP
-- E-Commerce
-- Banking
-- Healthcare
-- HRMS
-- Education Platform
-- Logistics Platform
-
-developers repeatedly implement the same communication logic:
-
-- Authentication
-- HTTP Requests
-- Payload Generation
-- Webhook Handling
-- Event Processing
-- Error Handling
-- Retry Logic
-- Logging
-
-CIF eliminates this duplication by providing a reusable communication framework.
-
----
-
-# Vision
-
-Become the standard communication integration framework for Node.js applications.
-
-Today:
-
-- WhatsApp Cloud API
-
-Tomorrow:
-
-- Email
-- SMS
-- Telegram
-- Microsoft Teams
-- Slack
-- Custom Providers
-
----
-
-# Mission
-
-> Reduce business communication integration from weeks of development to minutes.
-
----
-
-# Core Principles
-
-- Provider Agnostic
-- Plugin Driven
-- Event Driven
-- Extensible
-- Lightweight
-- Production Ready
-- Developer Friendly
-
----
-
-# Architecture
-
-```
-Application
-      │
-      ▼
-Communication Integration Framework
-      │
- ┌────┼────────────────────┐
- │    │                    │
-Providers            Framework Plugins
- │                         │
- │                  Logger Plugin
- │                  Retry Plugin
- │                  Analytics Plugin
- │                  Storage Plugin
- │
- ├── WhatsApp
- ├── Email
- ├── SMS
- └── Telegram
-```
-
----
-
-# Features
-
-## Core Framework
-
-- Framework Lifecycle
-- Configuration Management
-- Provider Management
-- Plugin System
-- Event Bus
-- Middleware
-- Error Handling
-
----
-
-## WhatsApp Provider (v1)
-
-- Send Text Messages
-- Send Template Messages
-- Send Images
-- Send Documents
-- Send Audio
-- Send Video
-- Send Stickers
-- Upload Media
-- Download Media
-- Webhook Verification
-- Receive Messages
-- Receive Delivery Status
-
----
-
-## Future Providers
-
-- Email
-- SMS
-- Telegram
-- Slack
-- Microsoft Teams
-
----
-
-# Roadmap
-
-## Phase 1
-
-Framework Foundation
-
-- Project Structure
-- Core Package
-- Configuration
-- Event Bus
-
----
-
-## Phase 2
-
-WhatsApp Provider
-
-- Authentication
-- Text Messages
-- Templates
-- Media
-- Webhooks
-
----
-
-## Phase 3
-
-Plugin System
-
-- Logger
-- Retry
-- Storage
-- Analytics
-
----
-
-## Phase 4
-
-Developer Experience
-
-- Documentation
-- CLI
-- Testing
-- Examples
-
----
-
-## Phase 5
-
-Additional Providers
-
-- Email
-- SMS
-- Telegram
-
----
-
-# Folder Structure
-
-```
-communication-framework/
-
 packages/
-
-    core/
-
-    provider-whatsapp/
-
-    logger/
-
-    retry/
-
-    storage/
-
-examples/
-
-docs/
-
-tests/
+  core/           # the `cif` framework — no web/db dependencies
+  admin-server/   # Express + MongoDB API
+  admin-client/   # React + Vite admin console
+postman/          # API collection for manual testing
 ```
+
+`core` is deliberately kept usable on its own — an application that just wants to send messages can
+depend on it without pulling in Express, React or MongoDB.
+
+**Stack:** Node.js · Express · MongoDB (Mongoose) · React (Vite) · plain JavaScript, no TypeScript.
 
 ---
 
-# Example (Future)
+## Quick start
 
-```javascript
-import { Framework } from "@cif/core";
-import { WhatsAppProvider } from "@cif/provider-whatsapp";
+### Prerequisites
+
+- **Node.js 20+** (developed on 24)
+- **MongoDB** running locally on `27017` (or set `MONGODB_URI`)
+
+### 1. Install
+
+```bash
+git clone https://github.com/nileshchikhle1102/cif.git
+cd cif
+npm install
+```
+
+### 2. Configure
+
+```bash
+cp packages/admin-server/.env.example packages/admin-server/.env
+```
+
+Then edit `packages/admin-server/.env`. Two values **must** be changed:
+
+| Variable | Notes |
+|---|---|
+| `SESSION_SECRET` | Any long random string |
+| `CREDENTIALS_ENCRYPTION_KEY` | 32 random bytes, base64. Generate with the command below |
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+> `CREDENTIALS_ENCRYPTION_KEY` encrypts provider secrets at rest. **Changing it later makes every
+> stored credential undecryptable** — they'd need re-entering.
+
+### 3. Seed
+
+```bash
+npm run seed:plans                                              # creates the 4 plans
+npm run seed:admin -- --email you@example.com --password "atleast8chars"
+```
+
+The seeded user becomes an admin of a new organization. Useful flags:
+
+- `--org "Acme Inc"` — name the organization
+- `--plan growth` — start on a specific plan (default `demo`)
+- `--superadmin` — create a **platform** superadmin instead (no organization; sees Platform Admin)
+
+### 4. Run
+
+```bash
+npm run dev
+```
+
+- Admin console → **http://localhost:5173**
+- API → **http://localhost:4000**
+
+Sanity-check both are up with `npm run check`.
+
+---
+
+## Scripts
+
+### Root
+
+| Command | Does |
+|---|---|
+| `npm run dev` | Runs API + console together |
+| `npm run dev:server` / `dev:client` | Run one side only |
+| `npm run seed:plans` | Create/refresh the plans |
+| `npm run seed:admin -- --email … --password …` | Create an admin (or superadmin) |
+| `npm run check` | Health-check both servers |
+| `npm test` | Run every workspace's tests |
+
+### `admin-server`
+
+| Command | Does |
+|---|---|
+| `npm run sync-indexes -w admin-server` | Reconcile MongoDB indexes. **Run after any index change** — Mongoose adds new indexes but never drops stale ones |
+| `npm run backfill-organization -w admin-server` | Attach pre-multi-tenancy records to a default organization |
+
+---
+
+## The admin console
+
+| Screen | Purpose |
+|---|---|
+| **Dashboard** | 24h send/failure stats, delivery rate, usage vs. plan limit, credential health, activity feed |
+| **Providers** | Which channels your plan includes and whether a working credential exists |
+| **Credentials** | Per-provider config. Secrets are encrypted at rest and masked; **Test** makes a real API call |
+| **Templates** | Per-provider fields, `{{1}}` variables with example values, live preview, Meta submission |
+| **Compose** | Send through any configured provider |
+| **Messages** | Filterable, paginated log with a per-message delivery timeline |
+| **Webhooks** | Copy-able callback URLs and a raw inbound event log |
+| **Settings** | General · Appearance · Users & Access · Billing & Plan · Notifications · Developer · Data & Backup · Audit Log |
+| **Platform Admin** | Superadmins only — every organization, plan changes, suspend/reactivate |
+
+Roles: **admin** (full access) and **viewer** (read-only). Platform **superadmin** is separate and
+operates across all organizations.
+
+---
+
+## Providers
+
+Each needs different credentials, entered on the Credentials screen:
+
+| Provider | Needs | Notes |
+|---|---|---|
+| **WhatsApp** | Access token, Phone number ID, (WABA ID, Verify token) | WABA ID required to submit templates for Meta approval |
+| **Email** | SMTP host, port, username, password, from address | Any SMTP service — Gmail, SES, SendGrid, Mailgun, Postmark |
+| **SMS** | Twilio Account SID, Auth Token, From number | |
+| **Telegram** | Bot token | From @BotFather |
+
+Gmail specifically needs an **app password** (requires 2-Step Verification enabled), and the from
+address must match the authenticated account.
+
+### Webhooks
+
+Point your provider at the callback URL shown on the Webhooks screen:
+
+```
+https://your-host/webhooks/<credentialId>
+```
+
+Set `PUBLIC_WEBHOOK_BASE_URL` in `.env` when running behind a tunnel or proxy so the displayed URL
+is correct. Delivery receipts advance a message's status; late/out-of-order events never downgrade
+it (a late `delivered` won't overwrite `read`).
+
+---
+
+## Using CIF as a library
+
+`packages/core` works standalone:
+
+```js
+import { Framework, WhatsAppProvider, createRetryPlugin } from 'cif';
 
 const app = new Framework();
 
-app.use(
-    new WhatsAppProvider({
-        accessToken: process.env.ACCESS_TOKEN,
-        phoneNumberId: process.env.PHONE_NUMBER_ID
-    })
-);
+app.use(createRetryPlugin({ attempts: 3 }));
+app.use(new WhatsAppProvider({
+  accessToken: process.env.WHATSAPP_ACCESS_TOKEN,
+  phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID
+}));
 
-await app.send({
-    provider: "whatsapp",
-    to: "919876543210",
-    type: "text",
-    text: "Hello World!"
-});
+await app.send({ provider: 'whatsapp', to: '919876543210', type: 'text', text: 'Hello!' });
 ```
 
----
-
-# Project Status
-
-🚧 Currently in active development.
-
-The first stable release will support the Meta WhatsApp Cloud API.
+**Plugin hooks:** `beforeSend` (return `false` to block) · `afterSend` · `wrapSend` (wrap the send,
+used by retry) · `onError`.
 
 ---
 
-# Technology Stack
+## API access
 
-## Current
+Create a key under **Settings → Developer**, then:
 
-- Node.js
-- JavaScript
-- Express
-- Native Fetch API
+```bash
+curl https://your-host/api/messages -H "Authorization: Bearer cif_sk_..."
+```
 
-## Planned
+Keys are shown once, stored only as a SHA-256 hash, scoped to their organization, and can't create
+further keys or gain platform access.
 
-- TypeScript
-- Zod
-- Vitest
-- Pino
-- Docker
-- GitHub Actions
+`postman/CIF-Admin-API.postman_collection.json` covers the whole API — import it and only `baseUrl`
+needs setting.
 
 ---
 
-# Design Goals
+## Testing
 
-- Simple API
-- Modular Architecture
-- High Performance
-- Easy Extension
-- Framework Agnostic
-- Production Ready
+```bash
+npm test
+```
 
----
-
-# Contributing
-
-Contributions, feature requests, and bug reports are welcome.
-
-Please open an issue before submitting major changes.
+Server tests use real MongoDB databases (separate per suite, dropped afterwards) and make real
+network calls to providers, asserting that bad credentials fail *gracefully* rather than mocking
+success. **MongoDB must be running.**
 
 ---
 
-# License
+## What's not done
 
-MIT License
+Being explicit, because "works" and "production-ready" are different things:
+
+**Functional gaps**
+- **Monthly message limits aren't enforced** — `maxMessagesPerMonth` is displayed but doesn't block sends
+- **No payment gateway** — plan changes take effect immediately without charging
+- **Notification emails aren't delivered** — preferences save, but nothing watches for failures
+- Webhook parsing is implemented for WhatsApp only; other providers' events are stored raw
+- Logo/favicon are URLs, not uploads (needs object storage)
+
+**Production hardening — not started**
+- No rate limiting, security review, or load testing
+- Secrets live in a plaintext `.env`; no KMS
+- No deployment setup (Docker/CI-CD), monitoring, or backup strategy
+- No tax/GST invoicing or data-retention policy
+
+**Open decisions**
+- Payment provider (Stripe vs. Razorpay), real pricing, and trial length — the seeded plans are
+  placeholders, not researched pricing
 
 ---
 
-# Author
+## Roadmap
 
-**Nilesh Chikhle**
-
-Software Developer | Node.js | React.js
+| Phase | Status |
+|---|---|
+| Framework foundation — config, event bus, lifecycle | ✅ Done |
+| WhatsApp provider — messages, media, templates, webhooks | ✅ Done |
+| Plugin system — logger, retry, analytics | ✅ Done |
+| Admin console — multi-tenancy, billing, all screens | ✅ Done |
+| Email · SMS · Telegram providers | ✅ Done |
+| Payment gateway + usage enforcement | ⬜ Next |
+| Production hardening | ⬜ Not started |
+| Slack · Microsoft Teams | ⬜ Future |
 
 ---
 
-# Future Vision
+## Contributing
 
-Our long-term goal is to build a complete communication ecosystem for Node.js applications where developers can integrate multiple communication providers using a single, consistent framework.
+Issues and pull requests welcome. Please open an issue before large changes.
 
-Instead of learning multiple APIs, developers learn one framework.
+## License
+
+MIT
+
+## Author
+
+**Nilesh Chikhle** — Software Developer · Node.js · React.js
