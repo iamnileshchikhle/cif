@@ -5,10 +5,34 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:4000" },
-    { "key": "credentialId", "value": "" },
-    { "key": "templateId", "value": "" },
-    { "key": "userId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:4000"
+    },
+    {
+      "key": "credentialId",
+      "value": ""
+    },
+    {
+      "key": "templateId",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": ""
+    },
+    {
+      "key": "webhookEndpointId",
+      "value": ""
+    },
+    {
+      "key": "webhookDeliveryId",
+      "value": ""
+    },
+    {
+      "key": "webhookSecret",
+      "value": ""
+    }
   ],
   "item": [
     {
@@ -19,7 +43,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            }
           }
         }
       ]
@@ -31,13 +64,32 @@
           "name": "Signup (new org + admin user)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"orgName\": \"Postman Test Co {{$timestamp}}\",\n  \"email\": \"postman-{{$timestamp}}@example.com\",\n  \"password\": \"PostmanTest123\",\n  \"planKey\": \"demo\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/auth/signup", "host": ["{{baseUrl}}"], "path": ["api", "auth", "signup"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/signup",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "signup"
+              ]
+            },
             "description": "Creates a brand-new organization on the Demo plan + an admin user, and logs you in (Postman keeps the session cookie for this domain automatically). {{$timestamp}} keeps org name/email unique on every run, so you can click this repeatedly without a 409."
           }
         },
@@ -45,13 +97,32 @@
           "name": "Login (existing dev account)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"email\": \"ops@cif.local\",\n  \"password\": \"SuperSecret123\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
             "description": "Matches the seeded dev admin from `npm run seed:admin -- --email ops@cif.local --password SuperSecret123`. Swap credentials for any other account."
           }
         },
@@ -60,7 +131,17 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/auth/me", "host": ["{{baseUrl}}"], "path": ["api", "auth", "me"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            },
             "description": "Confirms who you're logged in as — email, role, organizationId, isPlatformSuperadmin."
           }
         },
@@ -69,7 +150,17 @@
           "request": {
             "method": "POST",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/auth/logout", "host": ["{{baseUrl}}"], "path": ["api", "auth", "logout"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
           }
         }
       ]
@@ -82,7 +173,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/plans", "host": ["{{baseUrl}}"], "path": ["api", "plans"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/plans",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "plans"
+              ]
+            },
             "description": "Public — no login required. Shows the 4 seeded tiers (demo/starter/growth/enterprise) and what each allows."
           }
         }
@@ -96,20 +196,47 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/billing", "host": ["{{baseUrl}}"], "path": ["api", "billing"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/billing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing"
+              ]
+            }
           }
         },
         {
           "name": "Change Plan",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"planKey\": \"growth\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/billing", "host": ["{{baseUrl}}"], "path": ["api", "billing"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/billing",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "billing"
+              ]
+            },
             "description": "Admin only. Try creating an Email credential/template while on \"demo\" first (expect 402), then switch planKey to \"growth\" here and retry — that's the license-lock in action."
           }
         }
@@ -123,7 +250,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
             "description": "Admin only. Scoped to your organization."
           }
         },
@@ -144,13 +280,31 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"email\": \"teammate-{{$timestamp}}@example.com\",\n  \"password\": \"TeammatePass123\",\n  \"role\": \"viewer\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
             "description": "Admin only, blocked with 402 once your plan's maxUsers is reached. Sets {{userId}} on success."
           }
         },
@@ -161,8 +315,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/users/{{userId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "users", "{{userId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{userId}}"
+              ]
             },
             "description": "Uses {{userId}} captured by \"Create User\". You can't delete your own account (400)."
           }
@@ -177,7 +337,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/credentials", "host": ["{{baseUrl}}"], "path": ["api", "credentials"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/credentials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "credentials"
+              ]
+            }
           }
         },
         {
@@ -197,13 +366,31 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"providerType\": \"whatsapp\",\n  \"label\": \"Support Line\",\n  \"accessToken\": \"replace-with-a-real-or-fake-token\",\n  \"phoneNumberId\": \"918899000012\",\n  \"wabaId\": \"replace-with-your-waba-id\",\n  \"verifyToken\": \"optional-webhook-verify-token\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/credentials", "host": ["{{baseUrl}}"], "path": ["api", "credentials"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/credentials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "credentials"
+              ]
+            },
             "description": "Admin only, 402 if your plan doesn't include \"whatsapp\". accessToken is encrypted at rest — it's never returned in full again. wabaId is required later to submit a template for Meta approval. Sets {{credentialId}} on success."
           }
         },
@@ -211,13 +398,31 @@
           "name": "Create Credential — Email (config placeholder)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"providerType\": \"email\",\n  \"label\": \"Transactional Email\",\n  \"accessToken\": \"replace-with-smtp-password-or-api-key\",\n  \"phoneNumberId\": \"n/a\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/credentials", "host": ["{{baseUrl}}"], "path": ["api", "credentials"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/credentials",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "credentials"
+              ]
+            },
             "description": "Saves fine (Credential storage is provider-agnostic), but there's no EmailProvider in cif core yet, so \"Test Credential\" against this one will return 400 'No health check implemented for provider type: email' — expected, not a bug. phoneNumberId is a WhatsApp-only field with no email equivalent; sent here as a required-field placeholder until the Credential shape is generalized alongside a real Email provider (SMTP host/port/from-address would replace it)."
           }
         },
@@ -225,16 +430,31 @@
           "name": "Update Credential",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"label\": \"Support Line (Updated)\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/credentials/{{credentialId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "credentials", "{{credentialId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "credentials",
+                "{{credentialId}}"
+              ]
             }
           }
         },
@@ -245,8 +465,15 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/credentials/{{credentialId}}/test",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "credentials", "{{credentialId}}", "test"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "credentials",
+                "{{credentialId}}",
+                "test"
+              ]
             },
             "description": "Makes a real call to Meta's Graph API using the stored token. Returns { status: 'verified' | 'failed', detail } — never throws, safe to run with a fake token to see the failure path."
           }
@@ -258,8 +485,14 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/credentials/{{credentialId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "credentials", "{{credentialId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "credentials",
+                "{{credentialId}}"
+              ]
             }
           }
         }
@@ -273,7 +506,16 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": { "raw": "{{baseUrl}}/api/templates", "host": ["{{baseUrl}}"], "path": ["api", "templates"] }
+            "url": {
+              "raw": "{{baseUrl}}/api/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates"
+              ]
+            }
           }
         },
         {
@@ -293,13 +535,31 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"providerType\": \"whatsapp\",\n  \"name\": \"order_confirmation\",\n  \"category\": \"utility\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/templates", "host": ["{{baseUrl}}"], "path": ["api", "templates"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates"
+              ]
+            },
             "description": "name must be lowercase letters/numbers/underscores only — Meta rejects anything else. body/exampleValues are added afterwards via \"Update Template Body\". Sets {{templateId}} on success."
           }
         },
@@ -307,13 +567,31 @@
           "name": "Create Template — Email",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"providerType\": \"email\",\n  \"name\": \"welcome_email\",\n  \"subject\": \"Welcome aboard\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/templates", "host": ["{{baseUrl}}"], "path": ["api", "templates"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates"
+              ]
+            },
             "description": "Email templates take subject instead of category/language, and never go through Meta approval — status just toggles draft/active."
           }
         },
@@ -321,13 +599,31 @@
           "name": "Create Template — SMS",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"providerType\": \"sms\",\n  \"name\": \"delivery_reminder\"\n}"
             },
-            "url": { "raw": "{{baseUrl}}/api/templates", "host": ["{{baseUrl}}"], "path": ["api", "templates"] },
+            "url": {
+              "raw": "{{baseUrl}}/api/templates",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates"
+              ]
+            },
             "description": "SMS needs only a name — no category, subject, or language."
           }
         },
@@ -335,16 +631,31 @@
           "name": "Update Template Body + Example Values",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"body\": \"Hi {{1}}, your order {{2}} shipped.\",\n  \"exampleValues\": [\"Asha\", \"48213\"]\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/templates/{{templateId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "templates", "{{templateId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "{{templateId}}"
+              ]
             },
             "description": "{{1}} / {{2}} here are the template's own placeholders, not Postman variables — Postman only resolves {{name}} when a variable named exactly that exists in scope, and this collection defines none called \"1\" or \"2\", so they're sent through as literal text. exampleValues is positional — index 0 fills {{1}}, index 1 fills {{2}}, and so on. Meta requires one example per variable before a WhatsApp template can be submitted."
           }
@@ -353,16 +664,31 @@
           "name": "Mark Active (Email/SMS/Telegram only)",
           "request": {
             "method": "PATCH",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"status\": \"active\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/templates/{{templateId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "templates", "{{templateId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "{{templateId}}"
+              ]
             },
             "description": "Only works for provider types without an external approval process. Calling this on a whatsapp template returns 400 — use Submit / Refresh Status instead."
           }
@@ -371,16 +697,32 @@
           "name": "Submit for Meta Approval (WhatsApp)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "body": {
               "mode": "raw",
-              "options": { "raw": { "language": "json" } },
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              },
               "raw": "{\n  \"credentialId\": \"{{credentialId}}\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/templates/{{templateId}}/submit",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "templates", "{{templateId}}", "submit"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "{{templateId}}",
+                "submit"
+              ]
             },
             "description": "The referenced credential needs a wabaId set. This genuinely calls Meta's Graph API — with a fake accessToken you should get a 502 (upstream rejected it), not a crash. A 400 instead means our own pre-flight validation caught something first (e.g. missing example values)."
           }
@@ -392,8 +734,15 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/templates/{{templateId}}/refresh-status",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "templates", "{{templateId}}", "refresh-status"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "{{templateId}}",
+                "refresh-status"
+              ]
             },
             "description": "Only works after a successful Submit (needs metaTemplateId to already be set)."
           }
@@ -405,8 +754,271 @@
             "header": [],
             "url": {
               "raw": "{{baseUrl}}/api/templates/{{templateId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "templates", "{{templateId}}"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "templates",
+                "{{templateId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhook endpoints (outgoing)",
+      "description": "Where CIF pushes events — the partner/CRM integration surface. See README → Receiving events.",
+      "item": [
+        {
+          "name": "List endpoints",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create endpoint",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Partner CRM\",\n  \"url\": \"https://crm.example.com/hooks/cif\",\n  \"eventTypes\": [\n    \"message.inbound\",\n    \"message.status\",\n    \"message.failed\"\n  ],\n  \"statuses\": [\n    \"delivered\",\n    \"failed\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const body = pm.response.json();",
+                  "  pm.collectionVariables.set(\"webhookEndpointId\", body.id);",
+                  "  pm.collectionVariables.set(\"webhookSecret\", body.secret);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update endpoint",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"statuses\": [\n    \"sent\",\n    \"delivered\",\n    \"read\",\n    \"failed\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints/{{webhookEndpointId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints",
+                "{{webhookEndpointId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reveal signing secret",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints/{{webhookEndpointId}}/secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints",
+                "{{webhookEndpointId}}",
+                "secret"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rotate signing secret",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints/{{webhookEndpointId}}/rotate-secret",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints",
+                "{{webhookEndpointId}}",
+                "rotate-secret"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Send test event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints/{{webhookEndpointId}}/test",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints",
+                "{{webhookEndpointId}}",
+                "test"
+              ]
+            }
+          }
+        },
+        {
+          "name": "List deliveries",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints/{{webhookEndpointId}}/deliveries",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints",
+                "{{webhookEndpointId}}",
+                "deliveries"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Replay a delivery",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints/deliveries/{{webhookDeliveryId}}/replay",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints",
+                "deliveries",
+                "{{webhookDeliveryId}}",
+                "replay"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete endpoint",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/webhook-endpoints/{{webhookEndpointId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhook-endpoints",
+                "{{webhookEndpointId}}"
+              ]
             }
           }
         }

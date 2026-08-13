@@ -6,6 +6,7 @@ import { WebhookEvent } from '../models/WebhookEvent.js';
 import { requireAuth, requireOrg } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { buildProviderOptions } from '../lib/providerOptions.js';
+import { dispatchEvent, serializeMessage } from '../lib/outboundWebhooks.js';
 
 // Providers can deliver status events out of order — a late 'delivered'
 // must not downgrade a message that's already been 'read'.
@@ -100,6 +101,11 @@ webhookReceiverRouter.post(
       });
       await message.save();
 
+      // Push it on to whoever subscribed. Fire-and-forget: a partner's broken
+      // endpoint must not make us return an error to the provider, which would
+      // only make the provider redeliver an event we already stored.
+      dispatchEvent({ organizationId, eventType: 'message.status', data: serializeMessage(message) });
+
       event.eventType = 'status';
       event.messageId = message.id;
       event.matched = true;
@@ -119,6 +125,8 @@ webhookReceiverRouter.post(
         providerMessageId: inbound.id,
         events: [{ status: 'delivered', detail: { source: 'webhook' } }]
       });
+
+      dispatchEvent({ organizationId, eventType: 'message.inbound', data: serializeMessage(created) });
 
       event.eventType = 'message';
       event.messageId = created.id;

@@ -26,6 +26,7 @@ API across all of them.
 - [Providers](#providers)
 - [Using CIF as a library](#using-cif-as-a-library)
 - [API access](#api-access)
+- [Receiving events (partner integration)](#receiving-events-partner-integration)
 - [Testing](#testing)
 - [What's not done](#whats-not-done)
 
@@ -236,6 +237,92 @@ needs setting.
 
 ---
 
+## Receiving events (partner integration)
+
+Sending is a request you make. Knowing that a customer replied is not — so CIF pushes those to you
+rather than making you poll `GET /api/messages` on a timer.
+
+Register a URL under **Webhooks → Outgoing** (or `POST /api/webhook-endpoints`) and subscribe to what
+you care about:
+
+| Event | Fires when |
+| --- | --- |
+| `message.inbound` | Someone replies to you on any channel |
+| `message.status` | A message you sent changes state — narrowed to the statuses you pick |
+| `message.failed` | A send was rejected by the provider |
+
+`message.status` is worth choosing carefully. A message walks `queued → sent → delivered → read`, so
+subscribing to all four is roughly four requests per message; the default is `delivered` and `failed`.
+
+### The request you'll receive
+
+```http
+POST /your/endpoint
+X-CIF-Event:      message.inbound
+X-CIF-Delivery:   0f9c2e18-...        # stable across retries — dedupe on this
+X-CIF-Timestamp:  1755100000
+X-CIF-Signature:  sha256=9a1f...
+
+{
+  "id": "0f9c2e18-...",
+  "type": "message.inbound",
+  "createdAt": "2026-08-13T08:20:33.079Z",
+  "organizationId": "6a7c...",
+  "data": {
+    "id": "6a7d7e51ffb836789c162607",
+    "direction": "inbound",
+    "providerType": "whatsapp",
+    "status": "delivered",
+    "from": "919876543210",
+    "payload": { "text": { "body": "Do you still have the blue one in stock?" } }
+  }
+}
+```
+
+### Verifying it
+
+The signature covers `timestamp.body`, not the body alone — so rejecting stale timestamps is what
+stops a captured request being replayed at you later.
+
+```js
+import crypto from 'node:crypto';
+
+app.post('/hooks/cif', express.raw({ type: 'application/json' }), (req, res) => {
+  const timestamp = req.get('X-CIF-Timestamp');
+  const expected = `sha256=${crypto
+    .createHmac('sha256', process.env.CIF_WEBHOOK_SECRET)
+    .update(`${timestamp}.${req.body}`)     // req.body is the raw buffer, not parsed JSON
+    .digest('hex')}`;
+
+  const a = Buffer.from(req.get('X-CIF-Signature') ?? '');
+  const b = Buffer.from(expected);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.sendStatus(401);
+  if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return res.sendStatus(401);
+
+  handle(JSON.parse(req.body));           // then queue it and answer fast
+  res.sendStatus(200);
+});
+```
+
+Two things that bite people: verify against the **raw** body (re-serializing parsed JSON changes the
+bytes and the signature won't match), and answer quickly — anything other than a 2xx is treated as a
+failure and retried.
+
+### Delivery guarantees
+
+- **At least once.** A retry after a timeout can mean you see an event you already processed —
+  dedupe on `X-CIF-Delivery`.
+- **Retried for about an hour** — 6 attempts at 10s, 30s, 2m, 10m, 1h. Attempts are persisted, so a
+  CIF restart mid-backoff doesn't drop your events.
+- **Auto-disabled after 15 consecutive failures**, with a callout in the console. Events raised while
+  an endpoint is off are not resent — re-enable it, then replay what you need from the delivery log.
+- **Not ordered.** Two events about the same message can arrive out of order; `data.status` is the
+  state at the time of the event.
+
+Use **Send test** on the endpoint to fire a `ping` and see the exact response your server gave.
+
+---
+
 ## Testing
 
 ```bash
@@ -255,7 +342,11 @@ Being explicit, because "works" and "production-ready" are different things:
 **Functional gaps**
 - **No payment gateway** — plan changes take effect immediately without charging
 - Logo/favicon are URLs, not uploads (needs object storage)
-- Webhook *error* alerts aren't wired up (failure alerts are)
+- Outbound webhook deliveries run in-process. Fine for one box; a busy deployment
+  wants the sweeper as its own worker (the state is already in Mongo, so this is a
+  move, not a rewrite)
+- No partner-scoped provisioning API — a reseller can't create or list customer
+  organizations without a superadmin session
 - Email has no webhook — SMTP offers no delivery callback, so email sends have
   no delivered/read status the way WhatsApp and SMS do
 

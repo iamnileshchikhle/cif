@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { Footer } from '../layout/Footer.jsx';
 
 export function Login() {
   const { user, login } = useAuth();
@@ -65,6 +66,7 @@ export function Login() {
           New here? Start a free trial
         </Link>
       </form>
+      <Footer />
     </div>
   );
 }

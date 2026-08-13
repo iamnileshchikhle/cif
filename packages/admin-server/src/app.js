@@ -11,6 +11,7 @@ import { plansRouter } from './routes/plans.js';
 import { billingRouter } from './routes/billing.js';
 import { messagesRouter } from './routes/messages.js';
 import { webhooksRouter, webhookReceiverRouter } from './routes/webhooks.js';
+import { webhookEndpointsRouter } from './routes/webhookEndpoints.js';
 import { platformRouter } from './routes/platform.js';
 import { apiKeysRouter } from './routes/apiKeys.js';
 import { dashboardRouter } from './routes/dashboard.js';
@@ -55,6 +56,8 @@ export function createApp({ sessionSecret, clientOrigin }) {
   app.use('/api/templates', blockIfSuspended, templatesRouter);
   app.use('/api/messages', blockIfSuspended, messagesRouter);
   app.use('/api/webhooks', blockIfSuspended, webhooksRouter);
+  // The outbound half: where this organization wants its events pushed.
+  app.use('/api/webhook-endpoints', blockIfSuspended, webhookEndpointsRouter);
 
   // Public — providers call this with no session. Deliberately outside the
   // /api namespace and its auth guards; it authenticates via the credential

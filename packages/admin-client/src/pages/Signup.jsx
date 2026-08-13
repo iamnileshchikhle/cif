@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import { Footer } from '../layout/Footer.jsx';
 import { api } from '../api/client.js';
 
 function formatPrice(cents) {
@@ -98,6 +99,7 @@ export function Signup() {
           Already have an account? Sign in
         </Link>
       </form>
+      <Footer />
     </div>
   );
 }

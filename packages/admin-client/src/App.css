@@ -11,6 +11,8 @@
 .login-frame {
   min-height: 100vh;
   display: flex;
+  /* Column so the footer sits under the card; the pair stays centered. */
+  flex-direction: column;
   align-items: center;
   justify-content: center;
 }
@@ -458,6 +460,27 @@
 
 .shell-content {
   padding: 1.4rem 1.6rem;
+  /* Grows so the footer sits at the bottom of the viewport on short pages
+     rather than floating directly under the content. */
+  flex: 1;
+}
+
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.6rem;
+  border-top: 1px solid var(--line);
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+}
+
+.login-frame .app-footer {
+  border-top: 0;
+  justify-content: center;
+  padding-top: 1.4rem;
 }
 
 .muted {
@@ -761,6 +784,69 @@ textarea.box {
 .tab-bar button.active .tab-count {
   background: var(--accent);
   color: var(--accent-ink);
+}
+
+/* Outbound webhooks ---------------------------------------------------- */
+
+.secret-callout {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: var(--success-bg);
+  border-left: 3px solid var(--success);
+  border-radius: 4px;
+  padding: 0.8rem 0.9rem;
+  margin: 0.9rem 0;
+  font-size: 0.83rem;
+}
+
+.secret-callout code {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.8rem;
+  /* Long enough to wrap on a narrow window rather than push the page sideways. */
+  overflow-wrap: anywhere;
+}
+
+.check-group {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.7rem 0.9rem 0.8rem;
+  margin: 0;
+  align-self: stretch;
+}
+
+.check-group legend {
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  padding: 0 0.3rem;
+}
+
+.check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  font-size: 0.83rem;
+  padding: 0.22rem 0;
+  cursor: pointer;
+}
+
+.check-row input {
+  margin-top: 0.15rem;
+}
+
+/* The status list only applies to the checkbox above it, so it's indented and
+   ruled rather than sitting at the same level as its parent. */
+.check-nested {
+  margin: 0.4rem 0 0 1.5rem;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--line);
+  font-size: 0.8rem;
 }
 
 .provider-help {

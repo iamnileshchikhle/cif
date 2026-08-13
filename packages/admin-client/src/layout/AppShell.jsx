@@ -14,6 +14,7 @@ import ChevronRight from '@mui/icons-material/ChevronRight';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAppearance } from '../context/AppearanceContext.jsx';
 import { ProfileMenu } from './ProfileMenu.jsx';
+import { Footer } from './Footer.jsx';
 
 // Imported one icon per path rather than from the package root — the barrel
 // pulls in the whole ~10k icon set, which makes the dev server crawl.
@@ -129,6 +130,7 @@ export function AppShell() {
         <main className="shell-content">
           <Outlet />
         </main>
+        <Footer productName={productName} />
       </div>
     </div>
   );

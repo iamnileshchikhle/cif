@@ -8,6 +8,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { sendThroughPipeline } from '../lib/sendPipeline.js';
 import { requireMessageQuota } from '../lib/entitlements.js';
 import { notifyMessageFailure } from '../lib/notifications.js';
+import { dispatchEvent, serializeMessage } from '../lib/outboundWebhooks.js';
 
 export const messagesRouter = Router();
 
@@ -183,6 +184,11 @@ messagesRouter.post(
       await message.save();
 
       notifyMessageFailure({ organizationId: req.session.organizationId, message, error });
+      dispatchEvent({
+        organizationId: req.session.organizationId,
+        eventType: 'message.failed',
+        data: serializeMessage(message)
+      });
 
       // 502: the request was valid, the upstream provider rejected it. The
       // message row is still returned so the UI can show what was attempted.
