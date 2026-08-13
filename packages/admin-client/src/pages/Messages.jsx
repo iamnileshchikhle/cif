@@ -1,6 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
 import { api } from '../api/client.js';
+import { summarize } from '../lib/messagePreview.js';
 
 const STATUS_FILTERS = ['All', 'queued', 'sent', 'delivered', 'read', 'failed'];
 const PAGE_SIZE = 25;
@@ -14,14 +15,6 @@ function StatusPill({ status }) {
   return <span className="pill critical">{status}</span>;
 }
 
-function summarize(message) {
-  const payload = message.payload ?? {};
-  if (payload.text) return payload.text;
-  if (payload.template?.name) return `template: ${payload.template.name}`;
-  if (payload.link) return payload.link;
-  if (payload.subject) return payload.subject;
-  return message.type;
-}
 
 export function Messages() {
   const [data, setData] = useState(null);

@@ -16,6 +16,7 @@ import { useAppearance } from '../context/AppearanceContext.jsx';
 import { ProfileMenu } from './ProfileMenu.jsx';
 import { Footer } from './Footer.jsx';
 import { HelpWidget } from './HelpWidget.jsx';
+import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 
 // Imported one icon per path rather than from the package root — the barrel
 // pulls in the whole ~10k icon set, which makes the dev server crawl.
@@ -129,7 +130,11 @@ export function AppShell() {
           <ProfileMenu />
         </header>
         <main className="shell-content">
-          <Outlet />
+          {/* Keyed on the path so navigating away from a broken screen clears
+              the error, rather than leaving it stuck for the whole session. */}
+          <ErrorBoundary key={pathname}>
+            <Outlet />
+          </ErrorBoundary>
         </main>
         <Footer productName={productName} />
       </div>
