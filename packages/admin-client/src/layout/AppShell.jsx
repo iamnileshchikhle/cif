@@ -15,6 +15,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useAppearance } from '../context/AppearanceContext.jsx';
 import { ProfileMenu } from './ProfileMenu.jsx';
 import { Footer } from './Footer.jsx';
+import { HelpWidget } from './HelpWidget.jsx';
 
 // Imported one icon per path rather than from the package root — the barrel
 // pulls in the whole ~10k icon set, which makes the dev server crawl.
@@ -132,6 +133,8 @@ export function AppShell() {
         </main>
         <Footer productName={productName} />
       </div>
+
+      <HelpWidget />
     </div>
   );
 }

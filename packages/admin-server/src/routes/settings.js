@@ -38,7 +38,8 @@ settingsRouter.get(
  * -------------------------------------------------------------------- */
 
 const DEFAULTS = {
-  general: { defaultProviderType: 'whatsapp', requestTimeoutMs: 10000 },
+  // supportEmail is where the in-app help widget sends people it can't answer.
+  general: { defaultProviderType: 'whatsapp', requestTimeoutMs: 10000, supportEmail: '' },
   appearance: {
     theme: 'system',
     accentColor: '#0f7d79',

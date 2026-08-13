@@ -23,6 +23,18 @@ function extractCookie(response) {
   return setCookie ? setCookie.split(';')[0] : null;
 }
 
+// Retries a read until it satisfies `predicate`, for assertions against writes
+// the server performs after it has already responded.
+async function eventually(read, predicate, { attempts = 20, delayMs = 50 } = {}) {
+  let latest;
+  for (let i = 0; i < attempts; i += 1) {
+    latest = await read();
+    if (predicate(latest)) return latest;
+    await new Promise((resolve) => setTimeout(resolve, delayMs));
+  }
+  return latest;
+}
+
 async function loginAs(email, password) {
   const response = await fetch(`${baseUrl}/api/auth/login`, {
     method: 'POST',
@@ -134,9 +146,17 @@ test('sensitive actions are recorded in the audit log', async () => {
     body: JSON.stringify({ label: 'Audited key' })
   });
 
-  const response = await fetch(`${baseUrl}/api/settings/audit`, { headers: { Cookie: adminCookie } });
-  assert.equal(response.status, 200);
-  const { entries } = await response.json();
+  // recordAudit is fire-and-forget by design — the route responds without
+  // waiting for the audit write, so the entry can land microseconds after the
+  // response. Poll rather than assert once, or this races intermittently.
+  const entries = await eventually(
+    async () => {
+      const response = await fetch(`${baseUrl}/api/settings/audit`, { headers: { Cookie: adminCookie } });
+      assert.equal(response.status, 200);
+      return (await response.json()).entries;
+    },
+    (found) => found.some((e) => e.action === 'apikey.create') && found.some((e) => e.action === 'settings.appearance.update')
+  );
 
   assert.ok(entries.some((e) => e.action === 'apikey.create'), 'expected the api key creation to be audited');
   assert.ok(entries.some((e) => e.action === 'settings.appearance.update'), 'expected the settings change to be audited');

@@ -78,6 +78,20 @@ function General() {
         />
       </div>
 
+      <div className="field" style={{ maxWidth: 320 }}>
+        <label>Support email</label>
+        <input
+          type="email"
+          value={values.supportEmail}
+          placeholder="support@yourcompany.com"
+          disabled={!isAdmin}
+          onChange={(e) => setValues({ ...values, supportEmail: e.target.value })}
+        />
+        <span className="field-hint">
+          Where the help widget sends people when it has no answer. Left blank, it tells them to ask an admin instead.
+        </span>
+      </div>
+
       {isAdmin && (
         <button type="button" className="btn primary" onClick={() => save()} disabled={saving}>
           {saving ? 'Saving…' : 'Save changes'}
