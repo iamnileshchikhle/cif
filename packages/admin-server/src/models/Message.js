@@ -34,7 +34,11 @@ const messageSchema = new mongoose.Schema(
     error: { type: mongoose.Schema.Types.Mixed },
     events: { type: [messageEventSchema], default: [] },
 
-    sentByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
+    sentByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
+    // Set when an automation sent this rather than a person. Messages a flow
+    // sent never trigger flows — that's the whole cycle guard.
+    sentByFlowId: { type: mongoose.Schema.Types.ObjectId, ref: 'Flow', default: null }
   },
   { timestamps: true }
 );

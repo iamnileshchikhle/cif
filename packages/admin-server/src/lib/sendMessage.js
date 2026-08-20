@@ -6,6 +6,8 @@ import { sendThroughPipeline } from './sendPipeline.js';
 import { notifyMessageFailure } from './notifications.js';
 import { dispatchEvent, serializeMessage } from './outboundWebhooks.js';
 import { recordOutbound } from './conversations.js';
+import { checkMessageQuota } from './entitlements.js';
+import { handleFlowEvent } from './flowEngine.js';
 
 // Everything that happens when this organization sends a message, in one
 // place. Compose posts to /api/messages and the Inbox replies in a thread, but
@@ -82,8 +84,15 @@ export function buildOutboundMessage(providerType, messageType, body, template) 
  * throws a SendError carrying the message row, because the row is still
  * worth showing — it's what was attempted.
  */
-export async function sendMessage({ organizationId, userId, body }) {
+export async function sendMessage({ organizationId, userId, body, sentByFlowId = null, enforceQuota = false }) {
   const { credentialId, type = 'text', to } = body ?? {};
+
+  // Routes check the quota in middleware so they can answer 402 before doing
+  // any work; callers without that middleware (flows) ask for it here.
+  if (enforceQuota || sentByFlowId) {
+    const quota = await checkMessageQuota(organizationId);
+    if (!quota.allowed) throw new SendError(quota.error, 402);
+  }
 
   if (!credentialId || !to) {
     throw new SendError('credentialId and to are required', 400);
@@ -140,7 +149,8 @@ export async function sendMessage({ organizationId, userId, body }) {
     payload: outbound,
     status: 'queued',
     events: [{ status: 'queued' }],
-    sentByUserId: userId
+    sentByUserId: userId,
+    sentByFlowId
   });
 
   try {
@@ -174,6 +184,7 @@ export async function sendMessage({ organizationId, userId, body }) {
 
     notifyMessageFailure({ organizationId, message, error });
     dispatchEvent({ organizationId, eventType: 'message.failed', data: serializeMessage(message) });
+    handleFlowEvent({ organizationId, triggerType: 'message.failed', message });
 
     // 502: the request was valid, the upstream provider rejected it.
     throw new SendError(error.message, 502, { record: message });

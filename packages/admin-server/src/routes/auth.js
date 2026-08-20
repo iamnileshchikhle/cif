@@ -78,6 +78,7 @@ authRouter.post('/signup', asyncHandler(async (req, res) => {
   res.status(201).json({
     id: user.id,
     email: user.email,
+    name: user.name ?? '',
     role: user.role,
     organizationId: req.session.organizationId,
     isPlatformSuperadmin: user.isPlatformSuperadmin
@@ -105,6 +106,7 @@ authRouter.post('/login', asyncHandler(async (req, res) => {
   res.json({
     id: user.id,
     email: user.email,
+    name: user.name ?? '',
     role: user.role,
     organizationId: req.session.organizationId,
     isPlatformSuperadmin: user.isPlatformSuperadmin

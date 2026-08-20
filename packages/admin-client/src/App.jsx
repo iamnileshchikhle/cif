@@ -7,6 +7,7 @@ import { Login } from './pages/Login.jsx';
 import { Signup } from './pages/Signup.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Inbox } from './pages/Inbox.jsx';
+import { Flows } from './pages/Flows.jsx';
 import { Providers } from './pages/Providers.jsx';
 import { Credentials } from './pages/Credentials.jsx';
 import { Templates } from './pages/Templates.jsx';
@@ -30,6 +31,7 @@ export default function App() {
               <Route element={<AppShell />}>
                 <Route index element={<Dashboard />} />
                 <Route path="inbox" element={<Inbox />} />
+                <Route path="flows" element={<Flows />} />
                 <Route path="providers" element={<Providers />} />
                 <Route path="credentials" element={<Credentials />} />
                 <Route path="templates" element={<Templates />} />

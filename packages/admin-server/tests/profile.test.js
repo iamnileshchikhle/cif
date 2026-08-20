@@ -103,6 +103,23 @@ test('a superadmin has no organization but still has a profile', async () => {
   assert.equal(body.organization, null);
 });
 
+test('signing in carries the display name, so the topbar does not change on reload', async () => {
+  // The login response seeds the client's user object; /auth/me refreshes it.
+  // If only one of them carries the name, the corner shows an email until the
+  // first reload and a name afterwards.
+  const response = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'viewer@profile.local', password: 'ViewerPass123' })
+  });
+  const login = await response.json();
+  const cookie = extractCookie(response);
+  const me = await (await fetch(`${baseUrl}/api/auth/me`, { headers: { Cookie: cookie } })).json();
+
+  assert.equal(login.name, me.name, 'login and /auth/me must agree');
+  assert.equal(login.name, 'Viewer Vic');
+});
+
 test('a viewer can rename themselves, and /auth/me reflects it', async () => {
   const response = await fetch(`${baseUrl}/api/profile`, {
     method: 'PATCH',

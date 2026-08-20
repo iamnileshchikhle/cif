@@ -9,6 +9,7 @@ import { buildProviderOptions } from '../lib/providerOptions.js';
 import { dispatchEvent, serializeMessage } from '../lib/outboundWebhooks.js';
 import { notifyWebhookError } from '../lib/notifications.js';
 import { recordInbound } from '../lib/conversations.js';
+import { handleFlowEvent } from '../lib/flowEngine.js';
 
 // Providers can deliver status events out of order — a late 'delivered'
 // must not downgrade a message that's already been 'read'.
@@ -135,6 +136,7 @@ webhookReceiverRouter.post(
       // endpoint must not make us return an error to the provider, which would
       // only make the provider redeliver an event we already stored.
       dispatchEvent({ organizationId, eventType: 'message.status', data: serializeMessage(message) });
+      handleFlowEvent({ organizationId, triggerType: 'message.status', message });
 
       event.eventType = 'status';
       event.messageId = message.id;
@@ -157,9 +159,10 @@ webhookReceiverRouter.post(
       });
 
       // Opens the thread in the Inbox, or bumps it and its unread count.
-      await recordInbound(created);
+      const conversation = await recordInbound(created);
 
       dispatchEvent({ organizationId, eventType: 'message.inbound', data: serializeMessage(created) });
+      handleFlowEvent({ organizationId, triggerType: 'message.inbound', message: created, conversation });
 
       event.eventType = 'message';
       event.messageId = created.id;

@@ -57,16 +57,18 @@ export const blockIfSuspended = asyncHandler(async (req, res, next) => {
 // Enforces the plan's monthly send allowance. Counts outbound messages in the
 // current calendar month — blocked/failed attempts included, since they still
 // consumed an attempt against the provider.
-export const requireMessageQuota = asyncHandler(async (req, res, next) => {
-  const organization = await Organization.findById(req.session.organizationId).populate('planId');
+//
+// Split from the middleware so flows can enforce the same allowance: an
+// automation that sent without counting would be a hole in the plan limits.
+export async function checkMessageQuota(organizationId) {
+  const organization = await Organization.findById(organizationId).populate('planId');
   if (!organization?.planId) {
-    return res.status(402).json({ error: 'This organization has no active plan yet — choose a plan before sending.' });
+    return { allowed: false, error: 'This organization has no active plan yet — choose a plan before sending.' };
   }
 
   const limit = organization.planId.maxMessagesPerMonth;
   if (limit === null || limit === undefined) {
-    req.organization = organization;
-    return next();
+    return { allowed: true, organization };
   }
 
   const monthStart = new Date();
@@ -80,13 +82,25 @@ export const requireMessageQuota = asyncHandler(async (req, res, next) => {
   });
 
   if (used >= limit) {
-    return res.status(402).json({
-      error: `Your ${organization.planId.name} plan includes ${limit.toLocaleString()} messages per month and you've used ${used.toLocaleString()}. Upgrade to send more.`,
-      usage: { used, limit }
-    });
+    return {
+      allowed: false,
+      organization,
+      usage: { used, limit },
+      error: `Your ${organization.planId.name} plan includes ${limit.toLocaleString()} messages per month and you've used ${used.toLocaleString()}. Upgrade to send more.`
+    };
   }
 
-  req.organization = organization;
+  return { allowed: true, organization };
+}
+
+export const requireMessageQuota = asyncHandler(async (req, res, next) => {
+  const result = await checkMessageQuota(req.session.organizationId);
+
+  if (!result.allowed) {
+    return res.status(402).json({ error: result.error, ...(result.usage ? { usage: result.usage } : {}) });
+  }
+
+  req.organization = result.organization;
   next();
 });
 

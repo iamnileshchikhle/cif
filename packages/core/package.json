@@ -11,7 +11,8 @@
     "./template-validation": "./src/template-validation.js",
     "./provider-credential-fields": "./src/provider-credential-fields.js",
     "./message-capabilities": "./src/message-capabilities.js",
-    "./message-preview": "./src/message-preview.js"
+    "./message-preview": "./src/message-preview.js",
+    "./flow-capabilities": "./src/flow-capabilities.js"
   },
   "scripts": {
     "test": "node --test"
