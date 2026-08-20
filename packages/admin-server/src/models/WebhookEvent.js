@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { TEMPLATE_PROVIDER_TYPES } from 'cif';
+import { ALL_PROVIDER_TYPES } from 'cif';
 
 // The raw inbound log — unbounded, so it stays its own collection rather
 // than being embedded (unlike a message's small, bounded status timeline).
@@ -8,7 +8,7 @@ const webhookEventSchema = new mongoose.Schema(
   {
     organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     credentialId: { type: mongoose.Schema.Types.ObjectId, ref: 'Credential' },
-    providerType: { type: String, required: true, enum: TEMPLATE_PROVIDER_TYPES },
+    providerType: { type: String, required: true, enum: ALL_PROVIDER_TYPES },
 
     eventType: { type: String, enum: ['message', 'status', 'unknown'], default: 'unknown' },
     rawPayload: { type: mongoose.Schema.Types.Mixed, default: {} },

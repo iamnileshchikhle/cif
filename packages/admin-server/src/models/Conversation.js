@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { TEMPLATE_PROVIDER_TYPES } from 'cif';
+import { ALL_PROVIDER_TYPES } from 'cif';
 
 // A thread with one person on one line. Kept as its own collection rather than
 // aggregated from messages on every request: the inbox list polls, and grouping
@@ -10,7 +10,7 @@ const conversationSchema = new mongoose.Schema(
     organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     credentialId: { type: mongoose.Schema.Types.ObjectId, ref: 'Credential', required: true },
     providerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Provider' },
-    providerType: { type: String, required: true, enum: TEMPLATE_PROVIDER_TYPES },
+    providerType: { type: String, required: true, enum: ALL_PROVIDER_TYPES },
 
     // The other party: a phone number, a Telegram chat id, or an email address.
     // Which line they reached us on matters, so the same number on two

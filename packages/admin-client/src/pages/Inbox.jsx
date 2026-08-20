@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 // making the list query a background job.
 const POLL_MS = 10_000;
 
-const CHANNEL_FILTERS = ['All', 'whatsapp', 'email', 'sms', 'telegram'];
+const CHANNEL_FILTERS = ['All', ...Object.keys(MESSAGE_CAPABILITIES)];
 
 function relativeTime(value) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
@@ -21,9 +21,21 @@ function relativeTime(value) {
 }
 
 function initials(conversation) {
-  const source = conversation.contactName?.trim() || conversation.contact;
-  const letters = source.replace(/[^a-zA-Z0-9]/g, '');
-  return (letters.slice(-2) || '?').toUpperCase();
+  const name = conversation.contactName?.trim();
+
+  // A person gets the initials of their name; an address gets its first two
+  // characters; a phone number gets its last two, which is how support tools
+  // tell otherwise-identical numbers apart.
+  if (name) {
+    const words = name.split(/\s+/).filter(Boolean);
+    return ((words[0]?.[0] ?? '') + (words[1]?.[0] ?? '')).toUpperCase() || '?';
+  }
+
+  const contact = String(conversation.contact ?? '');
+  const letters = contact.replace(/[^a-zA-Z0-9]/g, '');
+  if (!letters) return '?';
+
+  return (/^\d+$/.test(letters) ? letters.slice(-2) : letters.slice(0, 2)).toUpperCase();
 }
 
 export function Inbox() {

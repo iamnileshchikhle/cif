@@ -26,7 +26,11 @@ const connectionSchema = new mongoose.Schema(
     statusDetail: { type: String, default: '' },
     lastCheckedAt: { type: Date },
 
-    connectedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' }
+    connectedByUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+
+    // A simulated connection for demonstrations. Carried through every
+    // response so nothing in the UI can present a demo as a live integration.
+    isDemo: { type: Boolean, default: false }
   },
   { timestamps: true }
 );

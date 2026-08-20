@@ -50,6 +50,28 @@ export function Connections() {
     }
   }
 
+  async function startDemo(connectorKey) {
+    setError(null);
+    try {
+      await api.post(`/connections/${connectorKey}/demo`, {});
+      setNotice('Demo connected. Use “Simulate a message” to see it arrive in the Inbox.');
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
+  async function simulate(connection) {
+    setError(null);
+    try {
+      const result = await api.post(`/connections/${connection.id}/simulate`, {});
+      setNotice(`A message from ${result.contact} just arrived — open the Inbox to see it.`);
+      load();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   async function disconnect(connection) {
     setError(null);
     try {
@@ -100,7 +122,9 @@ export function Connections() {
                 <div key={connection.id} className="connection-row">
                   <span>
                     {connection.externalAccountName || connection.externalAccountId}{' '}
-                    {connection.status === 'active' ? (
+                    {connection.isDemo ? (
+                      <span className="pill warning">demo</span>
+                    ) : connection.status === 'active' ? (
                       <span className="pill success">connected</span>
                     ) : (
                       <span className="pill critical">{connection.status}</span>
@@ -108,9 +132,15 @@ export function Connections() {
                   </span>
                   {isAdmin && (
                     <span>
-                      <button type="button" className="btn link" onClick={() => setSelected(connection)}>
-                        Choose account
-                      </button>
+                      {connection.isDemo ? (
+                        <button type="button" className="btn link" onClick={() => simulate(connection)}>
+                          Simulate a message
+                        </button>
+                      ) : (
+                        <button type="button" className="btn link" onClick={() => setSelected(connection)}>
+                          Choose account
+                        </button>
+                      )}
                       <button type="button" className="btn link danger" onClick={() => disconnect(connection)}>
                         Disconnect
                       </button>
@@ -119,11 +149,13 @@ export function Connections() {
                 </div>
               ))}
 
-              {connection_actions({ connector, isAdmin, connect })}
+              {connection_actions({ connector, isAdmin, connect, startDemo })}
             </div>
           );
         })}
       </div>
+
+      {connection_demo_hint()}
 
       {selected && <AssetPicker connection={selected} onClose={() => setSelected(null)} onDone={load} />}
     </div>
@@ -132,24 +164,48 @@ export function Connections() {
 
 // Kept separate because the reason a button is unavailable matters more than
 // the button: "not configured" is a deployment task, not a user error.
-function connection_actions({ connector, isAdmin, connect }) {
+function connection_actions({ connector, isAdmin, connect, startDemo }) {
   if (!isAdmin) return null;
+
+  const demoButton = connector.demoAvailable ? (
+    <button type="button" className="btn" onClick={() => startDemo(connector.key)}>
+      Try a demo
+    </button>
+  ) : null;
 
   if (connector.auth === 'token') {
     return (
-      <p className="field-hint">
-        Set this up on the Credentials screen — {connector.label} uses a secret you already hold.
-      </p>
+      <>
+        <p className="field-hint">
+          Set this up on the Credentials screen — {connector.label} uses a secret you already hold.
+        </p>
+        {demoButton}
+      </>
+    );
+  }
+
+  // No real integration exists at all — offering a sign-in button would be a lie.
+  if (!connector.real) {
+    return (
+      <>
+        <p className="field-hint">
+          Not connectable yet. {connector.note} You can still demonstrate it end to end.
+        </p>
+        {demoButton}
+      </>
     );
   }
 
   if (!connector.configured) {
     return (
-      <p className="field-hint">
-        Sign-in isn&apos;t configured on this deployment yet. It needs a Meta app with <code className="mono">META_APP_ID</code> and{' '}
-        <code className="mono">META_APP_SECRET</code> set, and the callback URL registered in that app.
-        {connector.tokenFallback && ' Until then, you can still add it by token on the Credentials screen.'}
-      </p>
+      <>
+        <p className="field-hint">
+          Sign-in isn&apos;t configured on this deployment yet. It needs a Meta app with <code className="mono">META_APP_ID</code> and{' '}
+          <code className="mono">META_APP_SECRET</code> set, and the callback URL registered in that app.
+          {connector.tokenFallback && ' Until then, you can still add it by token on the Credentials screen.'}
+        </p>
+        {demoButton}
+      </>
     );
   }
 
@@ -166,7 +222,17 @@ function connection_actions({ connector, isAdmin, connect }) {
       {!connector.canSend && (
         <p className="field-hint">Connecting works today; sending through {connector.label} is still being built.</p>
       )}
+      {demoButton}
     </>
+  );
+}
+
+function connection_demo_hint() {
+  return (
+    <p className="field-hint">
+      A demo connection behaves like a real one everywhere in CIF — it opens conversations, runs flows and fires webhooks. The only
+      difference is that nothing is sent to the real platform.
+    </p>
   );
 }
 

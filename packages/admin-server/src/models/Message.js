@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { TEMPLATE_PROVIDER_TYPES } from 'cif';
+import { ALL_PROVIDER_TYPES } from 'cif';
 
 // Per the design spec: the status timeline is small and bounded, so it's
 // embedded rather than a separate collection. Raw inbound webhooks — which
@@ -18,7 +18,7 @@ const messageSchema = new mongoose.Schema(
     organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true, index: true },
     providerId: { type: mongoose.Schema.Types.ObjectId, ref: 'Provider' },
     credentialId: { type: mongoose.Schema.Types.ObjectId, ref: 'Credential' },
-    providerType: { type: String, required: true, enum: TEMPLATE_PROVIDER_TYPES },
+    providerType: { type: String, required: true, enum: ALL_PROVIDER_TYPES },
 
     direction: { type: String, enum: ['outbound', 'inbound'], default: 'outbound' },
     toAddress: { type: String },

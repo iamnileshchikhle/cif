@@ -8,6 +8,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { encryptSecret, decryptSecret } from '../lib/crypto.js';
 import { recordAudit } from '../lib/audit.js';
 import { encodeState, decodeState, getAdapter, isConnectorConfigured, redirectUriFor } from '../lib/oauth.js';
+import { createDemoConnection, simulateInbound } from '../lib/demo.js';
 
 /* ------------------------------------------------------------------ *
  * Authenticated half — starting a connection and managing it after.
@@ -27,6 +28,7 @@ function serialize(connection) {
     statusDetail: connection.statusDetail,
     expiresAt: connection.expiresAt,
     lastCheckedAt: connection.lastCheckedAt,
+    isDemo: connection.isDemo,
     createdAt: connection.createdAt
   };
 }
@@ -47,11 +49,15 @@ connectionsRouter.get(
         blurb: connector.blurb,
         note: connector.note ?? '',
         tokenFallback: Boolean(connector.tokenFallback),
-        canSend: Boolean(connector.messageProviderType),
+        canSend: Boolean(connector.sendImplemented),
         requiresReview: connector.requiresReview,
+        // Whether a real integration exists at all, as opposed to only a demo.
+        real: connector.real !== false,
+        demoAvailable: Boolean(connector.messageProviderType),
+        sendImplemented: Boolean(connector.sendImplemented),
         // False when this deployment has no app credentials for the platform —
         // the button has to say why rather than failing on click.
-        configured: isConnectorConfigured(key)
+        configured: connector.real !== false && isConnectorConfigured(key)
       })),
       connections: connections.map(serialize)
     });
@@ -150,7 +156,7 @@ connectionsRouter.post(
     if (!assetId) return res.status(400).json({ error: 'assetId is required' });
 
     const connector = getConnector(connection.connector);
-    if (!connector.messageProviderType) {
+    if (!connector.sendImplemented) {
       return res.status(400).json({
         error: `${connector.label} can be connected, but sending through it isn't built yet. The connection is saved and its ${connector.asset.plural} are readable.`
       });
@@ -194,6 +200,79 @@ connectionsRouter.post(
     });
 
     res.status(201).json({ credentialId: credential.id, providerId: provider.id, asset: { id: asset.id, name: asset.name } });
+  })
+);
+
+/**
+ * Connects a simulated account, so the channel can be shown working before its
+ * real integration is approved. Everything downstream is the genuine article —
+ * only the call to the platform is absent.
+ */
+connectionsRouter.post(
+  '/:connector/demo',
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    try {
+      getConnector(req.params.connector);
+    } catch {
+      return res.status(404).json({ error: 'Unknown connector' });
+    }
+
+    try {
+      const { connection, credential } = await createDemoConnection({
+        organizationId: req.session.organizationId,
+        connectorKey: req.params.connector,
+        userId: req.session.userId
+      });
+
+      recordAudit(req, {
+        action: 'connection.demo',
+        entityType: 'connection',
+        entityId: connection.id,
+        summary: `Started a ${req.params.connector} demo connection`
+      });
+
+      res.status(201).json({ ...serialize(connection), credentialId: credential.id });
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+    }
+  })
+);
+
+/**
+ * Drops an inbound message onto a demo channel. It travels the same road a
+ * real webhook does — stored, filed into a conversation, handed to flows and
+ * outbound webhooks — which is what makes the demo worth showing.
+ */
+connectionsRouter.post(
+  '/:id/simulate',
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const connection = await Connection.findOne({ _id: req.params.id, organizationId: req.session.organizationId });
+    if (!connection) return res.status(404).json({ error: 'Connection not found' });
+
+    if (!connection.isDemo) {
+      // Refusing this on a live connection is the point: fabricating a message
+      // in someone's real inbox would corrupt their actual history.
+      return res.status(400).json({ error: 'Messages can only be simulated on a demo connection.' });
+    }
+
+    const providerType = getConnector(connection.connector).messageProviderType;
+    const credential = await Credential.findOne({
+      organizationId: req.session.organizationId,
+      'config.connectionId': connection.id
+    });
+    if (!credential) return res.status(400).json({ error: 'This demo connection has no channel set up.' });
+
+    const { message, conversation } = await simulateInbound({
+      organizationId: req.session.organizationId,
+      credential,
+      providerType,
+      from: req.body?.from,
+      text: req.body?.text
+    });
+
+    res.status(201).json({ messageId: message.id, conversationId: conversation?.id, contact: message.fromAddress });
   })
 );
 

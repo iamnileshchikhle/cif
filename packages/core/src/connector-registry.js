@@ -90,6 +90,70 @@ export const CONNECTORS = {
   }
 };
 
+// Platforms CIF can demonstrate but not yet really connect. They're listed so
+// the product can be shown end to end while the real integrations wait on each
+// platform's developer programme — but `real: false` is carried everywhere so
+// a demo is never mistaken for a live connection.
+const DEMO_ONLY = {
+  tiktok: {
+    label: 'TikTok',
+    blurb: 'Comments and direct messages on a TikTok Business account.',
+    note: 'Requires a TikTok Business account and their Marketing Partner programme.'
+  },
+  twitter: {
+    label: 'X / Twitter',
+    blurb: 'Direct messages and mentions.',
+    note: "X's API is paid; the tier decides what's possible."
+  },
+  youtube: {
+    label: 'YouTube',
+    blurb: 'Comments on your videos.',
+    note: 'YouTube pushes new uploads but not comments — comments need polling against a quota.'
+  },
+  linkedin: {
+    label: 'LinkedIn',
+    blurb: 'Messages and comments on a Company Page.',
+    note: 'Needs LinkedIn Marketing Developer Platform access.'
+  }
+};
+
+for (const [key, platform] of Object.entries(DEMO_ONLY)) {
+  CONNECTORS[key] = {
+    ...platform,
+    family: 'demo',
+    auth: 'oauth',
+    tokenFallback: false,
+    messageProviderType: key,
+    asset: { label: 'account', plural: 'accounts' },
+    scopes: [],
+    requiresReview: true,
+    // No adapter exists, so the sign-in button can never be live for these.
+    real: false
+  };
+}
+
+// The ones with a working sign-in implementation behind them.
+for (const key of ['whatsapp', 'messenger', 'instagram', 'telegram', 'email', 'sms']) {
+  CONNECTORS[key].real = true;
+}
+
+// Instagram and Messenger are real channels for message purposes — a demo can
+// use them, and messages can be stored against them — but nothing can send
+// through them for real yet.
+CONNECTORS.instagram.messageProviderType = 'instagram';
+CONNECTORS.messenger.messageProviderType = 'messenger';
+
+// Whether a real send implementation exists. Distinct from having a channel:
+// every connector above has somewhere for messages to live, but only these
+// four can actually deliver one.
+for (const key of CONNECTOR_KEYS_INTERNAL()) {
+  CONNECTORS[key].sendImplemented = ['whatsapp', 'email', 'sms', 'telegram'].includes(key);
+}
+
+function CONNECTOR_KEYS_INTERNAL() {
+  return Object.keys(CONNECTORS);
+}
+
 export const CONNECTOR_KEYS = Object.keys(CONNECTORS);
 
 export function getConnector(key) {

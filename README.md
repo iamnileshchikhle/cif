@@ -349,6 +349,8 @@ Being explicit, because "works" and "production-ready" are different things:
   organizations without a superadmin session
 - Instagram and Messenger can be *connected* but not messaged through yet —
   connecting and sending are separate pieces of work
+- TikTok, X, YouTube and LinkedIn exist as demos only. Each needs its own
+  developer programme before a real connector is worth writing
 - Connecting somebody else's Instagram or Facebook page needs a Meta app with
   advanced permissions, which needs App Review and Business Verification —
   weeks of process, not code, and it can't start until the app is deployed
@@ -382,6 +384,7 @@ Being explicit, because "works" and "production-ready" are different things:
 | Conversation inbox across all channels | ✅ Done |
 | Flow engine — triggers, conditions, actions, run log | ✅ Done |
 | Connection framework — OAuth, asset selection, token lifecycle | ✅ Done |
+| Demo mode — every channel demonstrable end to end | ✅ Done |
 | Instagram / Messenger send + receive | ⬜ Next — gated on Meta App Review |
 | Visual flow builder | ⬜ Future |
 | Payment gateway | ⬜ Next |

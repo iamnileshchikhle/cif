@@ -1,9 +1,10 @@
 import mongoose from 'mongoose';
+import { ALL_PROVIDER_TYPES } from 'cif';
 
 const providerSchema = new mongoose.Schema(
   {
     organizationId: { type: mongoose.Schema.Types.ObjectId, ref: 'Organization', required: true },
-    type: { type: String, required: true, enum: ['whatsapp', 'email', 'sms', 'telegram'] },
+    type: { type: String, required: true, enum: ALL_PROVIDER_TYPES },
     name: { type: String, required: true, trim: true },
     isActive: { type: Boolean, default: true }
   },

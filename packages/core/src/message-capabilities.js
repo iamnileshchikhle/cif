@@ -49,8 +49,44 @@ export const MESSAGE_CAPABILITIES = {
       text: { label: 'Text', fields: ['text'] },
       template: { label: 'From template', fields: ['templateName', 'templateVariables'], rendersLocally: true }
     }
-  }
+  },
+  ...socialChannels()
 };
+
+// The social DM channels all work the same way from CIF's side: text in, text
+// out, addressed by the platform's own id for a person. Declared from one
+// shape rather than repeated six times, so they cannot drift apart.
+function socialChannels() {
+  const channels = {
+    instagram: { label: 'Instagram', toLabel: 'Instagram user ID', toPlaceholder: '17841400000000000' },
+    messenger: { label: 'Facebook Messenger', toLabel: 'Page-scoped user ID', toPlaceholder: '1234567890123456' },
+    tiktok: { label: 'TikTok', toLabel: 'TikTok user ID', toPlaceholder: '7000000000000000000' },
+    twitter: { label: 'X / Twitter', toLabel: 'X user ID', toPlaceholder: '1234567890' },
+    youtube: { label: 'YouTube', toLabel: 'Channel ID', toPlaceholder: 'UC0000000000000000000000' },
+    linkedin: { label: 'LinkedIn', toLabel: 'Member URN', toPlaceholder: 'urn:li:person:AAAA' }
+  };
+
+  return Object.fromEntries(
+    Object.entries(channels).map(([key, channel]) => [
+      key,
+      {
+        ...channel,
+        social: true,
+        messageTypes: {
+          text: { label: 'Message', fields: ['text'] },
+          image: { label: 'Image', fields: ['link', 'caption'] }
+        }
+      }
+    ])
+  );
+}
+
+// Everything a Message can be, which is wider than what Templates and the
+// paste-a-credential form support. Templates still key off
+// TEMPLATE_PROVIDER_TYPES so the social channels don't grow tabs they can't
+// fill, but a message or a conversation can exist on any of these.
+export const ALL_PROVIDER_TYPES = Object.keys(MESSAGE_CAPABILITIES);
+export const SOCIAL_PROVIDER_TYPES = ALL_PROVIDER_TYPES.filter((type) => MESSAGE_CAPABILITIES[type].social);
 
 // Substitutes {{1}}, {{2}}, … in a stored template body with the supplied
 // values. Used for providers that have no server-side template support.
