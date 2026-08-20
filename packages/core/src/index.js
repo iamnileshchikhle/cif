@@ -21,6 +21,13 @@ export {
   FLOW_ACTION_TYPES,
   renderFlowText
 } from './flow-capabilities.js';
+export {
+  CONNECTORS,
+  CONNECTOR_KEYS,
+  CONNECTION_STATUSES,
+  getConnector,
+  oauthConnectors
+} from './connector-registry.js';
 export { createLoggerPlugin } from './plugins/logger.js';
 export { createRetryPlugin } from './plugins/retry.js';
 export { createAnalyticsPlugin } from './plugins/analytics.js';

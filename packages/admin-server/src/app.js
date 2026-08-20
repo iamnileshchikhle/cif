@@ -12,6 +12,7 @@ import { billingRouter } from './routes/billing.js';
 import { messagesRouter } from './routes/messages.js';
 import { conversationsRouter } from './routes/conversations.js';
 import { flowsRouter } from './routes/flows.js';
+import { connectionsRouter, oauthCallbackRouter } from './routes/connections.js';
 import { webhooksRouter, webhookReceiverRouter } from './routes/webhooks.js';
 import { webhookEndpointsRouter } from './routes/webhookEndpoints.js';
 import { platformRouter } from './routes/platform.js';
@@ -59,6 +60,7 @@ export function createApp({ sessionSecret, clientOrigin }) {
   app.use('/api/messages', blockIfSuspended, messagesRouter);
   app.use('/api/conversations', blockIfSuspended, conversationsRouter);
   app.use('/api/flows', blockIfSuspended, flowsRouter);
+  app.use('/api/connections', blockIfSuspended, connectionsRouter);
   app.use('/api/webhooks', blockIfSuspended, webhooksRouter);
   // The outbound half: where this organization wants its events pushed.
   app.use('/api/webhook-endpoints', blockIfSuspended, webhookEndpointsRouter);
@@ -67,6 +69,10 @@ export function createApp({ sessionSecret, clientOrigin }) {
   // /api namespace and its auth guards; it authenticates via the credential
   // id in the path plus the provider's own verify token.
   app.use('/webhooks', webhookReceiverRouter);
+  // Also public, and for the same reason: the platform redirects the user's
+  // browser here after they sign in, with no session attached. What we trust
+  // comes from the signed state, not from the request.
+  app.use('/oauth/callback', oauthCallbackRouter);
   app.use('/api/plans', plansRouter);
   app.use('/api/billing', billingRouter);
   app.use('/api/platform', platformRouter);

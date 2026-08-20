@@ -4,6 +4,7 @@ import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined';
 import HubOutlined from '@mui/icons-material/HubOutlined';
+import LinkOutlined from '@mui/icons-material/LinkOutlined';
 import VpnKeyOutlined from '@mui/icons-material/VpnKeyOutlined';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import SendOutlined from '@mui/icons-material/SendOutlined';
@@ -27,6 +28,7 @@ const NAV_ITEMS = [
   { to: '/inbox', label: 'Inbox', Icon: ChatBubbleOutlineOutlined },
   { to: '/flows', label: 'Flows', Icon: AutoAwesomeOutlined },
   { to: '/providers', label: 'Providers', Icon: HubOutlined },
+  { to: '/connections', label: 'Connections', Icon: LinkOutlined },
   { to: '/credentials', label: 'Credentials', Icon: VpnKeyOutlined },
   { to: '/templates', label: 'Templates', Icon: DescriptionOutlined },
   { to: '/compose', label: 'Compose', Icon: SendOutlined },
@@ -49,6 +51,7 @@ const PAGE_TITLES = {
   '/inbox': 'Inbox',
   '/flows': 'Flows',
   '/providers': 'Providers',
+  '/connections': 'Connections',
   '/credentials': 'Credentials',
   '/templates': 'Templates',
   '/compose': 'Compose',

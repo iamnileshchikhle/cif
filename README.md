@@ -347,9 +347,11 @@ Being explicit, because "works" and "production-ready" are different things:
   move, not a rewrite)
 - No partner-scoped provisioning API — a reseller can't create or list customer
   organizations without a superadmin session
-- Connections are pasted tokens, not OAuth. Connecting somebody else's Instagram
-  or Facebook page needs a Meta app with advanced permissions, which needs App
-  Review and Business Verification — weeks of process, not code
+- Instagram and Messenger can be *connected* but not messaged through yet —
+  connecting and sending are separate pieces of work
+- Connecting somebody else's Instagram or Facebook page needs a Meta app with
+  advanced permissions, which needs App Review and Business Verification —
+  weeks of process, not code, and it can't start until the app is deployed
 - Flows have no delay/wait step, so nothing schedules a follow-up yet
 - Email has no webhook — SMTP offers no delivery callback, so email sends have
   no delivered/read status the way WhatsApp and SMS do
@@ -379,7 +381,8 @@ Being explicit, because "works" and "production-ready" are different things:
 | Outbound webhooks to partner systems, in-app help, webhook error alerts | ✅ Done |
 | Conversation inbox across all channels | ✅ Done |
 | Flow engine — triggers, conditions, actions, run log | ✅ Done |
-| Social connectors (Instagram, TikTok) via OAuth | ⬜ Next — gated on Meta App Review |
+| Connection framework — OAuth, asset selection, token lifecycle | ✅ Done |
+| Instagram / Messenger send + receive | ⬜ Next — gated on Meta App Review |
 | Visual flow builder | ⬜ Future |
 | Payment gateway | ⬜ Next |
 | Production hardening | ⬜ Not started |

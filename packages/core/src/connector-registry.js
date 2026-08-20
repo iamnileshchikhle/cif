@@ -1,0 +1,109 @@
+// Everything CIF can connect to, and how the connecting works.
+//
+// Two archetypes, taken from how the platforms themselves do it:
+//
+//   oauth  — you sign in to the platform, it hands us a token, and then you
+//            choose which asset (a Page, an Instagram account, a phone number)
+//            we should act on. Instagram, Facebook, TikTok, WhatsApp via Meta.
+//   token  — you paste a secret you already hold. Telegram bots, SMTP, Twilio.
+//            Not a lesser path: for these, a token genuinely is the interface.
+//
+// `messageProviderType` links a connector to the send implementation it uses.
+// Null means we can connect and read the account, but sending isn't built yet —
+// connecting and sending are separate capabilities and shouldn't be conflated.
+
+export const CONNECTORS = {
+  whatsapp: {
+    label: 'WhatsApp',
+    family: 'meta',
+    auth: 'oauth',
+    // WhatsApp predates the OAuth path here, so a pasted token still works and
+    // is the only option until a Meta app is configured.
+    tokenFallback: true,
+    messageProviderType: 'whatsapp',
+    asset: { label: 'phone number', plural: 'phone numbers' },
+    scopes: ['whatsapp_business_management', 'whatsapp_business_messaging', 'business_management'],
+    blurb: 'Send and receive on a WhatsApp Business number.',
+    requiresReview: true
+  },
+
+  messenger: {
+    label: 'Facebook Messenger',
+    family: 'meta',
+    auth: 'oauth',
+    tokenFallback: false,
+    // Connecting works; the send implementation is a separate piece of work.
+    messageProviderType: null,
+    asset: { label: 'Page', plural: 'Pages' },
+    scopes: ['pages_show_list', 'pages_messaging', 'pages_read_engagement', 'pages_manage_metadata'],
+    blurb: 'Read and reply to messages sent to your Facebook Page.',
+    requiresReview: true
+  },
+
+  instagram: {
+    label: 'Instagram',
+    family: 'meta',
+    auth: 'oauth',
+    tokenFallback: false,
+    messageProviderType: null,
+    asset: { label: 'Instagram account', plural: 'Instagram accounts' },
+    scopes: [
+      'instagram_basic',
+      'instagram_manage_messages',
+      'instagram_manage_comments',
+      'pages_show_list',
+      'pages_read_engagement'
+    ],
+    blurb: 'Direct messages and comments on a professional Instagram account.',
+    requiresReview: true,
+    note: 'Instagram must be a Professional account linked to a Facebook Page.'
+  },
+
+  telegram: {
+    label: 'Telegram',
+    family: 'telegram',
+    auth: 'token',
+    messageProviderType: 'telegram',
+    asset: { label: 'bot', plural: 'bots' },
+    blurb: 'A Telegram bot you create with @BotFather.',
+    requiresReview: false
+  },
+
+  email: {
+    label: 'Email',
+    family: 'smtp',
+    auth: 'token',
+    messageProviderType: 'email',
+    asset: { label: 'mailbox', plural: 'mailboxes' },
+    blurb: 'Any SMTP mailbox — your own server or a transactional provider.',
+    requiresReview: false
+  },
+
+  sms: {
+    label: 'SMS',
+    family: 'twilio',
+    auth: 'token',
+    messageProviderType: 'sms',
+    asset: { label: 'number', plural: 'numbers' },
+    blurb: 'Text messages through a Twilio number.',
+    requiresReview: false
+  }
+};
+
+export const CONNECTOR_KEYS = Object.keys(CONNECTORS);
+
+export function getConnector(key) {
+  const connector = CONNECTORS[key];
+  if (!connector) throw new Error(`Unknown connector: ${key}`);
+  return connector;
+}
+
+/** The ones that go through a sign-in rather than a pasted secret. */
+export function oauthConnectors() {
+  return CONNECTOR_KEYS.filter((key) => CONNECTORS[key].auth === 'oauth');
+}
+
+// A connection is only usable while its token is valid. Tokens from OAuth
+// expire; pasted ones don't announce it when they're revoked, which is why
+// both still need a health check rather than being assumed good forever.
+export const CONNECTION_STATUSES = ['active', 'expired', 'revoked', 'error'];
