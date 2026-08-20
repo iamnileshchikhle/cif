@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { WebhookEndpoint, AUTO_DISABLE_AFTER_FAILURES } from '../models/WebhookEndpoint.js';
 import { WebhookDelivery } from '../models/WebhookDelivery.js';
 import { decryptSecret } from './crypto.js';
+import { notifyWebhookError } from './notifications.js';
 
 // Backoff schedule, indexed by the attempt that just failed. Front-loaded so a
 // partner's brief restart costs seconds, then widening so a genuine outage
@@ -190,6 +191,25 @@ export async function deliverOne(deliveryId, { fetchImpl = fetch } = {}) {
   } else if (delivery.attempt >= delivery.maxAttempts) {
     delivery.status = 'failed';
     delivery.error = failure;
+
+    // Out of attempts means this event is gone for good — the partner will
+    // never see it, and nothing in the console announces that on its own.
+    notifyWebhookError({
+      organizationId: delivery.organizationId,
+      throttleKey: `delivery-failed:${endpoint.id}`,
+      subject: `[CIF] Webhook delivery to ${endpoint.label} failed permanently`,
+      lines: [
+        `A ${delivery.eventType} event could not be delivered after ${delivery.attempt} attempts and has been given up on.`,
+        '',
+        `Endpoint: ${endpoint.label} (${endpoint.url})`,
+        `Event:    ${delivery.eventType} (${delivery.eventId})`,
+        `Error:    ${failure}`,
+        '',
+        'Open Webhooks -> Outgoing in CIF to inspect the delivery log and replay it once the endpoint is healthy.',
+        '',
+        'Further failures on this endpoint are grouped into one alert for the next 30 minutes.'
+      ]
+    });
   } else {
     delivery.status = 'pending';
     delivery.error = failure;
@@ -216,6 +236,23 @@ async function recordEndpointHealth(endpoint, failure) {
     if (endpoint.consecutiveFailures >= AUTO_DISABLE_AFTER_FAILURES) {
       endpoint.enabled = false;
       endpoint.autoDisabledAt = new Date();
+
+      // Terminal and rare, and from here on *every* event is dropped rather
+      // than retried — so this one ignores the cooldown.
+      notifyWebhookError({
+        organizationId: endpoint.organizationId,
+        force: true,
+        subject: `[CIF] Webhook endpoint ${endpoint.label} has been disabled`,
+        lines: [
+          `CIF has stopped sending events to ${endpoint.label} after ${endpoint.consecutiveFailures} consecutive failures.`,
+          '',
+          `Endpoint: ${endpoint.url}`,
+          `Last error: ${failure}`,
+          '',
+          'No further events will be sent to it, and events raised while it is off are not resent.',
+          'Fix the receiver, then re-enable it under Webhooks -> Outgoing in CIF.'
+        ]
+      });
     }
   } else {
     endpoint.consecutiveFailures = 0;

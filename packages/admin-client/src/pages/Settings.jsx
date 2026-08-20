@@ -288,8 +288,9 @@ function Notifications() {
       </label>
 
       <p className="muted">
-        Failure alerts are sent over your own configured Email credential, so one must exist on the Credentials screen for them to
-        arrive. Webhook error alerts aren&apos;t wired up yet.
+        Alerts are sent over your own configured Email credential, so one must exist on the Credentials screen for them to arrive.
+        Webhook alerts cover an incoming payload CIF can&apos;t read, an outgoing delivery that runs out of retries, and an endpoint
+        being disabled — the cases where events are lost silently. Repeats are grouped into one email every 30 minutes.
       </p>
 
       {isAdmin && (

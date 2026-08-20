@@ -147,6 +147,12 @@ function Incoming() {
                 <tr>
                   <td colSpan={4}>
                     <div className="detail-panel">
+                      {event.processingError && (
+                        <div className="field">
+                          <label>Processing error</label>
+                          <p className="form-error">{event.processingError}</p>
+                        </div>
+                      )}
                       <div className="field">
                         <label>Raw payload</label>
                         <div className="box mono">{JSON.stringify(event.rawPayload, null, 2)}</div>

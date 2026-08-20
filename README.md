@@ -372,6 +372,7 @@ Being explicit, because "works" and "production-ready" are different things:
 | Admin console — multi-tenancy, billing, all screens | ✅ Done |
 | Email · SMS · Telegram providers | ✅ Done |
 | Usage enforcement, cross-provider webhooks & templates, failure alerts | ✅ Done |
+| Outbound webhooks to partner systems, in-app help, webhook error alerts | ✅ Done |
 | Payment gateway | ⬜ Next |
 | Production hardening | ⬜ Not started |
 | Slack · Microsoft Teams | ⬜ Future |

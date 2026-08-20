@@ -7,6 +7,7 @@ import { requireAuth, requireOrg } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { buildProviderOptions } from '../lib/providerOptions.js';
 import { dispatchEvent, serializeMessage } from '../lib/outboundWebhooks.js';
+import { notifyWebhookError } from '../lib/notifications.js';
 
 // Providers can deliver status events out of order — a late 'delivered'
 // must not downgrade a message that's already been 'read'.
@@ -85,7 +86,35 @@ webhookReceiverRouter.post(
       return res.status(200).json({ received: true, parsed: false });
     }
 
-    const { messages, statuses } = parse(req.body ?? {});
+    let messages;
+    let statuses;
+    try {
+      ({ messages, statuses } = parse(req.body ?? {}));
+    } catch (parseError) {
+      // A payload we can't read means replies and receipts are being dropped
+      // on the floor. The raw event is already stored, so record why it went
+      // nowhere and tell someone — a provider retry won't fix our parser.
+      event.processingError = parseError.message;
+      await event.save();
+
+      notifyWebhookError({
+        organizationId,
+        throttleKey: `inbound-parse:${credential.id}`,
+        subject: `[CIF] Could not process an incoming ${providerType} webhook`,
+        lines: [
+          `A ${providerType} webhook arrived that CIF could not read, so any replies or delivery receipts inside it were not recorded.`,
+          '',
+          `Credential: ${credential.providerId.name}`,
+          `Error:      ${parseError.message}`,
+          '',
+          'The raw payload is stored under Webhooks -> Incoming in CIF.',
+          '',
+          'Further errors on this credential are grouped into one alert for the next 30 minutes.'
+        ]
+      });
+
+      return res.status(200).json({ received: true, parsed: false });
+    }
 
     for (const status of statuses) {
       const message = await Message.findOne({ providerMessageId: status.id, organizationId });

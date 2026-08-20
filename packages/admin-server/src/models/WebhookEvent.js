@@ -13,6 +13,10 @@ const webhookEventSchema = new mongoose.Schema(
     eventType: { type: String, enum: ['message', 'status', 'unknown'], default: 'unknown' },
     rawPayload: { type: mongoose.Schema.Types.Mixed, default: {} },
 
+    // Why this event went nowhere, when we couldn't read it at all. Stored
+    // rather than only emailed, so the console can show it next to the payload.
+    processingError: { type: String },
+
     // Set once we manage to tie this event back to a message we know about.
     messageId: { type: mongoose.Schema.Types.ObjectId, ref: 'Message' },
     matched: { type: Boolean, default: false },
