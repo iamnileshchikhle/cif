@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
+import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import HubOutlined from '@mui/icons-material/HubOutlined';
 import VpnKeyOutlined from '@mui/icons-material/VpnKeyOutlined';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
@@ -22,6 +23,7 @@ import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 // pulls in the whole ~10k icon set, which makes the dev server crawl.
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', Icon: DashboardOutlined, end: true },
+  { to: '/inbox', label: 'Inbox', Icon: ChatBubbleOutlineOutlined },
   { to: '/providers', label: 'Providers', Icon: HubOutlined },
   { to: '/credentials', label: 'Credentials', Icon: VpnKeyOutlined },
   { to: '/templates', label: 'Templates', Icon: DescriptionOutlined },
@@ -42,6 +44,7 @@ const STORAGE_KEY = 'cif.nav.collapsed';
 // heading, so titles live in their own map rather than being derived from NAV_ITEMS.
 const PAGE_TITLES = {
   '/': 'Dashboard',
+  '/inbox': 'Inbox',
   '/providers': 'Providers',
   '/credentials': 'Credentials',
   '/templates': 'Templates',

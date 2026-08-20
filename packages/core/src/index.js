@@ -11,6 +11,7 @@ export { validateTemplatePayload, assertValidForSubmission, extractVariableNumbe
 export { WhatsAppTemplateManager } from './providers/whatsapp-templates.js';
 export { PROVIDER_CREDENTIAL_FIELDS, getProviderCredentialFields } from './provider-credential-fields.js';
 export { MESSAGE_CAPABILITIES, getMessageCapabilities, getMessageTypeFields, renderTemplateBody } from './message-capabilities.js';
+export { asText, summarizeMessage } from './message-preview.js';
 export { createLoggerPlugin } from './plugins/logger.js';
 export { createRetryPlugin } from './plugins/retry.js';
 export { createAnalyticsPlugin } from './plugins/analytics.js';

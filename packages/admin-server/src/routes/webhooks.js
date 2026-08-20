@@ -8,6 +8,7 @@ import { asyncHandler } from '../middleware/asyncHandler.js';
 import { buildProviderOptions } from '../lib/providerOptions.js';
 import { dispatchEvent, serializeMessage } from '../lib/outboundWebhooks.js';
 import { notifyWebhookError } from '../lib/notifications.js';
+import { recordInbound } from '../lib/conversations.js';
 
 // Providers can deliver status events out of order — a late 'delivered'
 // must not downgrade a message that's already been 'read'.
@@ -154,6 +155,9 @@ webhookReceiverRouter.post(
         providerMessageId: inbound.id,
         events: [{ status: 'delivered', detail: { source: 'webhook' } }]
       });
+
+      // Opens the thread in the Inbox, or bumps it and its unread count.
+      await recordInbound(created);
 
       dispatchEvent({ organizationId, eventType: 'message.inbound', data: serializeMessage(created) });
 

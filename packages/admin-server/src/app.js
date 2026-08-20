@@ -10,6 +10,7 @@ import { templatesRouter } from './routes/templates.js';
 import { plansRouter } from './routes/plans.js';
 import { billingRouter } from './routes/billing.js';
 import { messagesRouter } from './routes/messages.js';
+import { conversationsRouter } from './routes/conversations.js';
 import { webhooksRouter, webhookReceiverRouter } from './routes/webhooks.js';
 import { webhookEndpointsRouter } from './routes/webhookEndpoints.js';
 import { platformRouter } from './routes/platform.js';
@@ -55,6 +56,7 @@ export function createApp({ sessionSecret, clientOrigin }) {
   app.use('/api/credentials', blockIfSuspended, credentialsRouter);
   app.use('/api/templates', blockIfSuspended, templatesRouter);
   app.use('/api/messages', blockIfSuspended, messagesRouter);
+  app.use('/api/conversations', blockIfSuspended, conversationsRouter);
   app.use('/api/webhooks', blockIfSuspended, webhooksRouter);
   // The outbound half: where this organization wants its events pushed.
   app.use('/api/webhook-endpoints', blockIfSuspended, webhookEndpointsRouter);

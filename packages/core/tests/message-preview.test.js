@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { summarize, asText } from './messagePreview.js';
+import { summarizeMessage, asText } from '../src/message-preview.js';
 
 // The regression this file exists for: an inbound WhatsApp reply is stored in
 // Meta's own shape, where `text` is an object. Returning it put an object into
@@ -18,7 +18,7 @@ test('an inbound WhatsApp reply previews its body, not the wrapper object', () =
     }
   };
 
-  assert.equal(summarize(inbound), 'Do you still have the blue one in stock?');
+  assert.equal(summarizeMessage(inbound), 'Do you still have the blue one in stock?');
 });
 
 test('every payload shape we store previews as a string', () => {
@@ -35,7 +35,7 @@ test('every payload shape we store previews as a string', () => {
   ];
 
   for (const [message, expected] of cases) {
-    const result = summarize(message);
+    const result = summarizeMessage(message);
     assert.equal(result, expected);
     assert.equal(typeof result, 'string', `${JSON.stringify(message.payload)} did not preview as a string`);
   }
@@ -54,7 +54,7 @@ test('summarize always returns a string, whatever the payload holds', () => {
   ];
 
   for (const message of hostile) {
-    assert.equal(typeof summarize(message), 'string', `${JSON.stringify(message)} did not preview as a string`);
+    assert.equal(typeof summarizeMessage(message), 'string', `${JSON.stringify(message)} did not preview as a string`);
   }
 });
 

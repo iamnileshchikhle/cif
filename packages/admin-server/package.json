@@ -1,7 +1,7 @@
 {
   "name": "admin-server",
   "version": "0.0.1-alpha",
-  "description": "CIF admin console API — Express + MongoDB",
+  "description": "CIF admin console API \u2014 Express + MongoDB",
   "type": "module",
   "private": true,
   "main": "src/index.js",
@@ -12,7 +12,8 @@
     "seed-plans": "node scripts/seed-plans.js",
     "sync-indexes": "node scripts/sync-indexes.js",
     "backfill-organization": "node scripts/backfill-organization.js",
-    "test": "node --test"
+    "test": "node --test",
+    "backfill-conversations": "node scripts/backfill-conversations.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

@@ -7,6 +7,7 @@ import { User } from '../src/models/User.js';
 import { Provider } from '../src/models/Provider.js';
 import { Credential } from '../src/models/Credential.js';
 import { Template } from '../src/models/Template.js';
+import { Conversation } from '../src/models/Conversation.js';
 import { WebhookEndpoint } from '../src/models/WebhookEndpoint.js';
 import { WebhookDelivery } from '../src/models/WebhookDelivery.js';
 
@@ -20,7 +21,7 @@ const mongoUri = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/cif-admin
 
 await connectDb(mongoUri);
 
-for (const Model of [Organization, Plan, User, Provider, Credential, Template, WebhookEndpoint, WebhookDelivery]) {
+for (const Model of [Organization, Plan, User, Provider, Credential, Template, Conversation, WebhookEndpoint, WebhookDelivery]) {
   const dropped = await Model.syncIndexes();
   console.log(`${Model.modelName}: synced (dropped ${dropped.length ? dropped.join(', ') : 'nothing'})`);
 }

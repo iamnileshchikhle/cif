@@ -1,10 +1,10 @@
-// Builds the one-line preview shown per row on the Messages screen.
+// A one-line preview of a message, for a table row or a conversation list.
 //
-// Message payloads arrive from two directions with different shapes: outbound
-// ones we constructed ourselves, and inbound ones stored exactly as the
-// provider sent them. Anything that isn't already a string is unsafe to put in
-// JSX — React throws on an object child and unmounts the entire app, so a
-// single odd row blanks the whole console rather than just itself.
+// Payloads arrive from two directions with different shapes: outbound ones we
+// constructed, and inbound ones stored exactly as the provider sent them.
+// Anything that isn't already a string is unsafe to render — React throws on an
+// object child and unmounts the whole app, so a single odd row can blank a
+// console. This guarantees a string, whatever a provider decides to send.
 
 export function asText(value) {
   if (typeof value === 'string') return value;
@@ -14,7 +14,7 @@ export function asText(value) {
   return null;
 }
 
-export function summarize(message) {
+export function summarizeMessage(message) {
   const payload = message?.payload ?? {};
 
   return (

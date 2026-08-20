@@ -10,7 +10,8 @@
     "./template-capabilities": "./src/template-capabilities.js",
     "./template-validation": "./src/template-validation.js",
     "./provider-credential-fields": "./src/provider-credential-fields.js",
-    "./message-capabilities": "./src/message-capabilities.js"
+    "./message-capabilities": "./src/message-capabilities.js",
+    "./message-preview": "./src/message-preview.js"
   },
   "scripts": {
     "test": "node --test"

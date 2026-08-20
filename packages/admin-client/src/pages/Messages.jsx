@@ -1,7 +1,7 @@
 import { Fragment, useCallback, useEffect, useState } from 'react';
 import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
 import { api } from '../api/client.js';
-import { summarize } from '../lib/messagePreview.js';
+import { summarizeMessage as summarize } from 'cif/message-preview';
 
 const STATUS_FILTERS = ['All', 'queued', 'sent', 'delivered', 'read', 'failed'];
 const PAGE_SIZE = 25;
