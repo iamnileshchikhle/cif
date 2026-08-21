@@ -75,7 +75,7 @@ export function Inbox() {
   const selected = conversations.find((conversation) => conversation.id === selectedId) ?? null;
 
   return (
-    <div className="inbox">
+    <div className="inbox" data-view={selectedId ? 'thread' : 'list'}>
       <aside className="inbox-list">
         <div className="inbox-filters">
           <input
@@ -141,7 +141,12 @@ export function Inbox() {
 
       <section className="inbox-thread">
         {selected ? (
-          <Thread conversation={selected} isAdmin={isAdmin} onChanged={loadList} />
+          <Thread
+            conversation={selected}
+            isAdmin={isAdmin}
+            onChanged={loadList}
+            onBack={() => setSelectedId(null)}
+          />
         ) : (
           <div className="thread-placeholder muted">Pick a conversation to read it.</div>
         )}
@@ -150,7 +155,7 @@ export function Inbox() {
   );
 }
 
-function Thread({ conversation, isAdmin, onChanged }) {
+function Thread({ conversation, isAdmin, onChanged, onBack }) {
   const [messages, setMessages] = useState([]);
   const [error, setError] = useState(null);
   const bottomRef = useRef(null);
@@ -192,6 +197,9 @@ function Thread({ conversation, isAdmin, onChanged }) {
   return (
     <>
       <header className="thread-header">
+        <button type="button" className="btn link thread-back" onClick={onBack} aria-label="Back to conversations">
+          ←
+        </button>
         <span className="avatar">{initials(conversation)}</span>
         <div>
           <div className="thread-name">{conversation.contactName?.trim() || conversation.contact}</div>

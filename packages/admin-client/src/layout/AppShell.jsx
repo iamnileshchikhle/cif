@@ -14,6 +14,7 @@ import AdminPanelSettingsOutlined from '@mui/icons-material/AdminPanelSettingsOu
 import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
+import MenuOutlined from '@mui/icons-material/MenuOutlined';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAppearance } from '../context/AppearanceContext.jsx';
 import { ProfileMenu } from './ProfileMenu.jsx';
@@ -102,8 +103,14 @@ export function AppShell() {
 
   const productName = appearance.productName || 'CIF Admin';
 
+  // The drawer is closed on every navigation: leaving it open over the page
+  // you just chose is the classic mobile-nav annoyance.
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => setNavOpen(false), [pathname]);
+
   return (
-    <div className={`shell${collapsed ? ' collapsed' : ''}`}>
+    <div className={`shell${collapsed ? ' collapsed' : ''}${navOpen ? ' nav-open' : ''}`}>
+      <div className="nav-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />
       <aside className="shell-nav">
         <div className="shell-logo">
           {appearance.logoUrl ? (
@@ -144,6 +151,15 @@ export function AppShell() {
 
       <div className="shell-main">
         <header className="shell-topbar">
+          <button
+            type="button"
+            className="nav-open-btn"
+            onClick={() => setNavOpen(true)}
+            aria-label="Open navigation"
+            aria-expanded={navOpen}
+          >
+            <MenuOutlined fontSize="small" />
+          </button>
           <h1 className="shell-page-title">{pageTitle}</h1>
           <ProfileMenu />
         </header>

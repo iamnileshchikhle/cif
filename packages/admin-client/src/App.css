@@ -1604,54 +1604,273 @@ table.data td {
 
 /* Connections ----------------------------------------------------------- */
 
-.connector-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0.9rem;
-  margin: 1rem 0;
+/* A tinted monogram stands in for a platform logo: readable at any size,
+   no asset pipeline, no trademark to clear. */
+.tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  flex: none;
 }
 
-.connector-card {
+.tile.lg { width: 44px; height: 44px; border-radius: 10px; font-size: 1rem; }
+.tile.sm { width: 26px; height: 26px; border-radius: 6px; font-size: 0.7rem; }
+
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 1.4rem 0 0.2rem;
+}
+
+.section-head h3 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.connector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.9rem;
+  margin: 0.8rem 0 0;
+}
+
+.connector-card,
+.account-card {
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 0.9rem 1rem;
   background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
+  gap: 0.5rem;
   font-size: 0.85rem;
+  position: relative;
 }
 
-.connector-head {
+.connector-card p,
+.account-card p { margin: 0; }
+
+.connector-head { display: flex; align-items: center; gap: 0.6rem; }
+
+/* State on the edge rather than only in a pill, so a broken account is
+   findable by scanning down the column. */
+.account-card.attention { border-color: var(--critical); box-shadow: inset 3px 0 0 var(--critical); }
+.account-card.watch { box-shadow: inset 3px 0 0 var(--warning); }
+
+.acct-id { display: flex; align-items: center; gap: 0.6rem; min-width: 0; }
+.acct-name { font-weight: 600; font-size: 0.9rem; }
+.acct-handle { font-size: 0.75rem; color: var(--ink-muted); font-family: ui-monospace, "Cascadia Code", Consolas, monospace; overflow-wrap: anywhere; }
+
+.acct-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  padding-top: 0.55rem;
 }
 
-.connector-card p {
-  margin: 0;
+.kebab {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-muted);
+  border-radius: 6px;
+  padding: 0.2rem;
+  cursor: pointer;
+  display: flex;
 }
 
-.connector-card .btn {
-  align-self: flex-start;
-  margin-top: 0.2rem;
+.kebab:hover { background: var(--surface-2); color: var(--ink); }
+
+.menu {
+  position: absolute;
+  top: 46px;
+  right: 12px;
+  z-index: 12;
+  min-width: 190px;
+  padding: 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
 }
 
-.connection-row {
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  padding: 0.45rem 0.6rem;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.menu button:hover { background: var(--surface-2); }
+.menu button.danger { color: var(--critical); }
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem 2rem;
+}
+
+.empty h3 { margin: 0.6rem 0 0; font-size: 1.15rem; }
+.empty p { margin: 0; max-width: 44ch; font-size: 0.88rem; color: var(--ink-muted); }
+
+/* Dialogs --------------------------------------------------------------- */
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(10 13 18 / 0.45);
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal {
+  width: min(520px, 100%);
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.3);
+  overflow: hidden;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.modal.wide { width: min(560px, 100%); }
+
+.modal-head {
+  padding: 1rem 1.2rem 0.7rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.7rem;
+}
+
+.modal-head h3 { margin: 0 0 0.2rem; font-size: 1rem; }
+
+.modal-body {
+  padding: 0 1.2rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  overflow-y: auto;
+}
+
+.modal-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.6rem;
   flex-wrap: wrap;
-  padding: 0.45rem 0;
   border-top: 1px solid var(--line);
+  padding: 0.8rem 1.2rem;
+}
+
+/* The consent step is drawn as a browser window on purpose: it rehearses
+   what the platform is about to show, so the real one isn't a surprise. */
+.popup-chrome {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.7rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--line);
+}
+
+.popup-url {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.asset-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.55rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+.asset-row:hover { background: var(--surface-2); }
+.asset-row.on { border-color: var(--accent); background: var(--surface-2); }
+.asset-row:disabled { opacity: 0.55; cursor: default; }
+
+.tickbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+  color: transparent;
+  font-size: 0.7rem;
+}
+
+.asset-row.on .tickbox { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.impact {
+  list-style: none;
+  margin: 0.3rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
   font-size: 0.83rem;
 }
 
-.asset-picker {
-  max-width: 560px;
-}
+.impact li { display: flex; align-items: flex-start; gap: 0.5rem; }
+
+.chip.active { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
 
 /* Connection profile ---------------------------------------------------- */
 
@@ -1674,4 +1893,98 @@ table.data td {
   font-size: 0.75rem;
   max-height: 160px;
   overflow-y: auto;
+}
+
+/* Responsive ------------------------------------------------------------ *
+ * The console was built desktop-only: a fixed 200px sidebar in a two-column
+ * grid, tables that never stack, and an inbox that assumes two panes fit
+ * side by side. Below are the three places that actually break, handled at
+ * the width each one breaks at rather than at a borrowed set of breakpoints.
+ * ----------------------------------------------------------------------- */
+
+/* The sidebar becomes a drawer. It stays in the DOM and keeps its links, so
+   nothing is hidden from a screen reader — it slides off-canvas instead. */
+.nav-scrim {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgb(10 13 18 / 0.45);
+  z-index: 45;
+}
+
+.nav-open-btn { display: none; }
+
+@media (max-width: 900px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell-nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 50;
+    width: 240px;
+    transform: translateX(-100%);
+    transition: transform 0.2s ease;
+  }
+
+  .shell.nav-open .shell-nav { transform: translateX(0); }
+  .shell.nav-open .nav-scrim { display: block; }
+
+  /* The collapse toggle is meaningless once the sidebar is a drawer. */
+  .nav-toggle { display: none; }
+
+  .nav-open-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    color: var(--ink);
+    border-radius: 6px;
+    padding: 0.3rem;
+    cursor: pointer;
+    margin-right: 0.2rem;
+  }
+
+  /* A collapsed preference from a desktop session must not shrink the drawer. */
+  .shell.collapsed .shell-nav { width: 240px; }
+  .shell.collapsed .nav-label,
+  .shell.collapsed .shell-logo-text { display: inline; }
+  .shell.collapsed .nav-item { justify-content: flex-start; padding: 0.5rem 0.6rem; }
+
+  .shell-content { padding: 1rem 0.9rem; }
+  .shell-topbar { padding: 0.5rem 0.9rem; }
+  .two-col { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Wide tables are the second break. Rather than shrink text to illegibility,
+   each one scrolls inside its own container so the page never does. */
+@media (max-width: 720px) {
+  table.data { display: block; overflow-x: auto; white-space: nowrap; }
+  .stat-grid { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  .connector-grid { grid-template-columns: minmax(0, 1fr); }
+  .modal-foot { justify-content: stretch; }
+  .modal-foot .btn { flex: 1; }
+}
+
+/* The inbox is the third: two panes cannot share a phone screen, so it
+   becomes one pane at a time, driven by whether a thread is open.
+   The default must be declared before the query that overrides it — both
+   have the same specificity, so source order decides. */
+.thread-back { display: none; }
+
+@media (max-width: 760px) {
+  .inbox { grid-template-columns: minmax(0, 1fr); }
+  .inbox[data-view="thread"] .inbox-list { display: none; }
+  .inbox[data-view="list"] .inbox-thread { display: none; }
+  .thread-back { display: inline-flex; }
+}
+
+@media (max-width: 480px) {
+  .shell-page-title { font-size: 0.92rem; }
+  .profile-trigger-text { display: none; }
+  .bubble { max-width: 88%; }
+  .toolbar { flex-wrap: wrap; }
 }
