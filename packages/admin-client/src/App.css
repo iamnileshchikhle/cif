@@ -1652,3 +1652,26 @@ table.data td {
 .asset-picker {
   max-width: 560px;
 }
+
+/* Connection profile ---------------------------------------------------- */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0 1.4rem;
+}
+
+.stat-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.8rem 0.9rem;
+  background: var(--surface);
+}
+
+.scope-list {
+  white-space: pre-wrap;
+  font-size: 0.75rem;
+  max-height: 160px;
+  overflow-y: auto;
+}

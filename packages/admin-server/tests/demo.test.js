@@ -279,6 +279,89 @@ test('demo connections are visible as demos in the listing', async () => {
   assert.equal(tiktok.demoAvailable, true);
 });
 
+test('the profile gathers one account into one answer', async () => {
+  // The facts here already exist across Credentials, Messages, Inbox and Flows.
+  // Gathering them is what makes "is this channel healthy?" one glance.
+  const demo = await (await api('/instagram/demo', { method: 'POST' })).json();
+
+  await Flow.create({
+    organizationId: org.id,
+    name: 'Instagram only',
+    enabled: true,
+    trigger: { type: 'message.inbound', config: { match: 'any' } },
+    providerType: 'instagram',
+    actions: [{ type: 'http.request', config: { url: 'http://127.0.0.1:1/x' } }]
+  });
+  await Flow.create({
+    organizationId: org.id,
+    name: 'Every channel',
+    enabled: false,
+    trigger: { type: 'message.inbound', config: { match: 'any' } },
+    actions: [{ type: 'http.request', config: { url: 'http://127.0.0.1:1/x' } }]
+  });
+  await Flow.create({
+    organizationId: org.id,
+    name: 'Telegram only',
+    enabled: true,
+    trigger: { type: 'message.inbound', config: { match: 'any' } },
+    providerType: 'telegram',
+    actions: [{ type: 'http.request', config: { url: 'http://127.0.0.1:1/x' } }]
+  });
+
+  await api(`/${demo.id}/simulate`, { method: 'POST', body: { text: 'hello there' } });
+
+  const profile = await (await api(`/${demo.id}/profile`)).json();
+
+  assert.equal(profile.connection.isDemo, true);
+  assert.equal(profile.connector.channel, 'instagram');
+  assert.equal(profile.connector.sendImplemented, false, 'Instagram sending is not built yet');
+  assert.equal(profile.channels.length, 1, 'the line this connection produced');
+
+  assert.equal(profile.activity.received, 1);
+  assert.equal(profile.activity.conversations, 1);
+  assert.equal(profile.activity.unread, 1);
+  assert.ok(profile.activity.lastMessageAt);
+
+  // A flow scoped to another channel would never run here, so listing it would
+  // be actively misleading.
+  const names = profile.flows.map((flow) => flow.name).sort();
+  assert.deepEqual(names, ['Every channel', 'Instagram only']);
+});
+
+test('the profile counts only this connection, not the whole organization', async () => {
+  const instagram = await (await api('/instagram/demo', { method: 'POST' })).json();
+  const tiktok = await (await api('/tiktok/demo', { method: 'POST' })).json();
+
+  await api(`/${tiktok.id}/simulate`, { method: 'POST' });
+  await api(`/${tiktok.id}/simulate`, { method: 'POST' });
+
+  const igProfile = await (await api(`/${instagram.id}/profile`)).json();
+  const ttProfile = await (await api(`/${tiktok.id}/profile`)).json();
+
+  assert.equal(igProfile.activity.received, 0, "another channel's traffic must not leak in");
+  assert.equal(ttProfile.activity.received, 2);
+});
+
+test('a profile is scoped to its organization', async () => {
+  const demo = await (await api('/instagram/demo', { method: 'POST' })).json();
+
+  const other = await Organization.create({ name: 'Nosy Org', planId: (await Plan.findOne()).id });
+  await User.create({
+    email: 'nosy@demo.local',
+    passwordHash: await bcrypt.hash('NosyPass123', 10),
+    role: 'admin',
+    organizationId: other.id
+  });
+  const nosyCookie = await loginAs('nosy@demo.local', 'NosyPass123');
+
+  assert.equal((await api(`/${demo.id}/profile`, { cookie: nosyCookie })).status, 404);
+});
+
+test('viewers can read a profile but not act on it', async () => {
+  const demo = await (await api('/instagram/demo', { method: 'POST' })).json();
+  assert.equal((await api(`/${demo.id}/profile`, { cookie: viewerCookie })).status, 200);
+});
+
 test('viewers cannot start demos or simulate messages', async () => {
   const demo = await (await api('/instagram/demo', { method: 'POST' })).json();
 

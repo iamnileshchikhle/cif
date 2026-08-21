@@ -62,6 +62,10 @@ const PAGE_TITLES = {
   '/profile': 'Your profile'
 };
 
+function productNameFallback(appearance) {
+  return appearance.productName || 'CIF Admin';
+}
+
 export function AppShell() {
   const { user } = useAuth();
   const { appearance } = useAppearance();
@@ -90,6 +94,11 @@ export function AppShell() {
       // Private browsing can reject writes; the toggle still works this session.
     }
   }, [collapsed]);
+
+  // Nested routes have ids in them, so an exact-match lookup would fall back to
+  // the product name on a connection profile.
+  const pageTitle =
+    PAGE_TITLES[pathname] ?? (pathname.startsWith('/connections/') ? 'Connection' : null) ?? productNameFallback(appearance);
 
   const productName = appearance.productName || 'CIF Admin';
 
@@ -135,7 +144,7 @@ export function AppShell() {
 
       <div className="shell-main">
         <header className="shell-topbar">
-          <h1 className="shell-page-title">{PAGE_TITLES[pathname] ?? productName}</h1>
+          <h1 className="shell-page-title">{pageTitle}</h1>
           <ProfileMenu />
         </header>
         <main className="shell-content">

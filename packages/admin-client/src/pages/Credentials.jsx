@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { TEMPLATE_CAPABILITIES, TEMPLATE_PROVIDER_TYPES } from 'cif/template-capabilities';
+import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
 import { PROVIDER_CREDENTIAL_FIELDS } from 'cif/provider-credential-fields';
 import { useAuth } from '../context/AuthContext.jsx';
 import { api } from '../api/client.js';
@@ -35,10 +36,53 @@ const PROVIDER_HELP = {
 
 function emptyFormFor(providerType) {
   const form = { providerType, label: '' };
-  for (const field of PROVIDER_CREDENTIAL_FIELDS[providerType].fields) {
+  // Channels set up through Connections have no fields to paste, so there is
+  // no form to build for them.
+  for (const field of PROVIDER_CREDENTIAL_FIELDS[providerType]?.fields ?? []) {
     form[field.key] = '';
   }
   return form;
+}
+
+// A channel whose credentials came from a sign-in or a demo. Shown so it can
+// be seen and removed, but without a paste form it has no fields for.
+function ConnectionManaged({ type, credentials }) {
+  const label = MESSAGE_CAPABILITIES[type]?.label ?? type;
+
+  return (
+    <div>
+      <div className="provider-help">
+        <strong>{label} is set up from the Connections screen.</strong>
+        <ul>
+          <li>There is nothing to paste — it comes from signing in to the platform, or from a demo.</li>
+          <li>Remove it by disconnecting the account on Connections.</li>
+        </ul>
+      </div>
+
+      <table className="data">
+        <thead>
+          <tr>
+            <th>Label</th>
+            <th>Source</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {credentials.map((credential) => (
+            <tr key={credential.id}>
+              <td>{credential.label}</td>
+              <td>{credential.config?.demo ? <span className="pill warning">demo</span> : <span className="pill neutral">connected account</span>}</td>
+              <td>
+                <StatusPill credential={credential} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {credentials.length === 0 && <p className="muted">Nothing set up on {label} yet.</p>}
+    </div>
+  );
 }
 
 function StatusPill({ credential }) {
@@ -60,7 +104,7 @@ export function Credentials() {
   const [testingId, setTestingId] = useState(null);
   const [testResult, setTestResult] = useState(null);
 
-  const fields = PROVIDER_CREDENTIAL_FIELDS[activeProvider].fields;
+  const fields = PROVIDER_CREDENTIAL_FIELDS[activeProvider]?.fields ?? [];
   const help = PROVIDER_HELP[activeProvider];
   const isFormValid = form.label.trim().length > 0 && fields.every((field) => !field.required || String(form[field.key] ?? '').trim());
 
@@ -142,14 +186,23 @@ export function Credentials() {
     }
   }
 
+  // The four token channels always have a tab, because you can add one. Any
+  // other channel appears only once it actually has credentials, which is when
+  // it becomes something you might need to look at or remove.
+  const managedElsewhere = [...new Set((credentials ?? []).map((credential) => credential.providerType))].filter(
+    (type) => !TEMPLATE_PROVIDER_TYPES.includes(type)
+  );
+  const tabs = [...TEMPLATE_PROVIDER_TYPES, ...managedElsewhere];
+  const isTokenChannel = TEMPLATE_PROVIDER_TYPES.includes(activeProvider);
+
   return (
     <div>
       <p className="muted">Secret fields are encrypted at rest and never shown in full after creation.</p>
 
       <div className="tab-bar">
-        {TEMPLATE_PROVIDER_TYPES.map((type) => (
+        {tabs.map((type) => (
           <button key={type} type="button" className={type === activeProvider ? 'active' : ''} onClick={() => switchProvider(type)}>
-            {TEMPLATE_CAPABILITIES[type].label}
+            {MESSAGE_CAPABILITIES[type]?.label ?? type}
             {countsByProvider[type] ? <span className="tab-count">{countsByProvider[type]}</span> : null}
           </button>
         ))}
@@ -157,13 +210,18 @@ export function Credentials() {
 
       {error && <p className="form-error">{error}</p>}
 
-      {!planIncludes && (
+      {!isTokenChannel && (
+        <ConnectionManaged type={activeProvider} credentials={visible} />
+      )}
+
+      {isTokenChannel && !planIncludes && (
         <p className="form-error">
           Your {plan?.name} plan doesn&apos;t include {TEMPLATE_CAPABILITIES[activeProvider].label}. You can still view any existing
           credentials, but adding one is blocked until you upgrade.
         </p>
       )}
 
+      {isTokenChannel && (
       <div className="provider-help">
         <strong>{help.intro}</strong>
         <ul>
@@ -172,7 +230,10 @@ export function Credentials() {
           ))}
         </ul>
       </div>
+      )}
 
+      {isTokenChannel && (
+        <>
       <table className="data">
         <thead>
           <tr>
@@ -266,6 +327,8 @@ export function Credentials() {
             {submitting ? 'Saving…' : `+ Add ${TEMPLATE_CAPABILITIES[activeProvider].label} credential`}
           </button>
         </form>
+      )}
+        </>
       )}
     </div>
   );

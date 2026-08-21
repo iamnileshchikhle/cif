@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
@@ -121,7 +121,7 @@ export function Connections() {
               {existing.map((connection) => (
                 <div key={connection.id} className="connection-row">
                   <span>
-                    {connection.externalAccountName || connection.externalAccountId}{' '}
+                    <Link to={`/connections/${connection.id}`}>{connection.externalAccountName || connection.externalAccountId}</Link>{' '}
                     {connection.isDemo ? (
                       <span className="pill warning">demo</span>
                     ) : connection.status === 'active' ? (

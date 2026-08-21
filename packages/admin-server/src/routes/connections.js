@@ -9,6 +9,9 @@ import { encryptSecret, decryptSecret } from '../lib/crypto.js';
 import { recordAudit } from '../lib/audit.js';
 import { encodeState, decodeState, getAdapter, isConnectorConfigured, redirectUriFor } from '../lib/oauth.js';
 import { createDemoConnection, simulateInbound } from '../lib/demo.js';
+import { Message } from '../models/Message.js';
+import { Conversation } from '../models/Conversation.js';
+import { Flow } from '../models/Flow.js';
 
 /* ------------------------------------------------------------------ *
  * Authenticated half — starting a connection and managing it after.
@@ -60,6 +63,84 @@ connectionsRouter.get(
         configured: connector.real !== false && isConnectorConfigured(key)
       })),
       connections: connections.map(serialize)
+    });
+  })
+);
+
+/**
+ * One connection in full: who it is on the platform, which channel it feeds,
+ * how much has gone through it, and what's watching it.
+ *
+ * Everything here is already scattered across Credentials, Messages, Inbox and
+ * Flows. Gathering it per account is the difference between "is Instagram
+ * working?" being one glance or four screens.
+ */
+connectionsRouter.get(
+  '/:id/profile',
+  requireAuth,
+  asyncHandler(async (req, res) => {
+    const organizationId = req.session.organizationId;
+
+    const connection = await Connection.findOne({ _id: req.params.id, organizationId });
+    if (!connection) return res.status(404).json({ error: 'Connection not found' });
+
+    const connector = getConnector(connection.connector);
+    const providerType = connector.messageProviderType;
+
+    // The credentials this connection produced, and the channel they feed.
+    const credentials = await Credential.find({ organizationId, 'config.connectionId': connection.id }).populate('providerId');
+
+    const credentialIds = credentials.map((credential) => credential._id);
+    const scope = { organizationId, ...(credentialIds.length > 0 ? { credentialId: { $in: credentialIds } } : { credentialId: null }) };
+
+    const since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+
+    const [sent, received, failed, recentSent, conversations, unread, lastMessage, flows] = await Promise.all([
+      Message.countDocuments({ ...scope, direction: 'outbound' }),
+      Message.countDocuments({ ...scope, direction: 'inbound' }),
+      Message.countDocuments({ ...scope, status: 'failed' }),
+      Message.countDocuments({ ...scope, direction: 'outbound', createdAt: { $gte: since } }),
+      Conversation.countDocuments(scope),
+      Conversation.countDocuments({ ...scope, unreadCount: { $gt: 0 } }),
+      Message.findOne(scope).sort({ createdAt: -1 }).select('createdAt direction status'),
+      // Flows aimed at this channel, or at everything.
+      providerType
+        ? Flow.find({ organizationId, $or: [{ providerType }, { providerType: null }] }).select('name enabled providerType')
+        : []
+    ]);
+
+    res.json({
+      connection: serialize(connection),
+      connector: {
+        key: connection.connector,
+        label: connector.label,
+        auth: connector.auth,
+        blurb: connector.blurb,
+        note: connector.note ?? '',
+        channel: providerType,
+        sendImplemented: Boolean(connector.sendImplemented),
+        canReceive: ['whatsapp', 'sms', 'telegram'].includes(providerType),
+        scopes: connector.scopes ?? []
+      },
+      channels: credentials.map((credential) => ({
+        credentialId: credential.id,
+        label: credential.providerId?.name ?? '—',
+        providerType: credential.providerId?.type ?? null,
+        isDemo: Boolean(credential.config?.demo),
+        externalAssetId: credential.config?.externalAssetId ?? null,
+        lastTestStatus: credential.lastTestStatus ?? null,
+        lastTestedAt: credential.lastTestedAt ?? null
+      })),
+      activity: {
+        sent,
+        received,
+        failed,
+        sentLast30Days: recentSent,
+        conversations,
+        unread,
+        lastMessageAt: lastMessage?.createdAt ?? null
+      },
+      flows: flows.map((flow) => ({ id: flow.id, name: flow.name, enabled: flow.enabled, scoped: Boolean(flow.providerType) }))
     });
   })
 );

@@ -10,6 +10,7 @@ import { Inbox } from './pages/Inbox.jsx';
 import { Flows } from './pages/Flows.jsx';
 import { Providers } from './pages/Providers.jsx';
 import { Connections } from './pages/Connections.jsx';
+import { ConnectionProfile } from './pages/ConnectionProfile.jsx';
 import { Credentials } from './pages/Credentials.jsx';
 import { Templates } from './pages/Templates.jsx';
 import { Compose } from './pages/Compose.jsx';
@@ -35,6 +36,7 @@ export default function App() {
                 <Route path="flows" element={<Flows />} />
                 <Route path="providers" element={<Providers />} />
                 <Route path="connections" element={<Connections />} />
+                <Route path="connections/:id" element={<ConnectionProfile />} />
                 <Route path="credentials" element={<Credentials />} />
                 <Route path="templates" element={<Templates />} />
                 <Route path="compose" element={<Compose />} />
