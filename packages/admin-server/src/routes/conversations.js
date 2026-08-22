@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { Conversation } from '../models/Conversation.js';
 import { Message } from '../models/Message.js';
 import { Credential } from '../models/Credential.js';
+import { User } from '../models/User.js';
 import { requireAuth, requireRole, requireOrg } from '../middleware/auth.js';
 import { asyncHandler } from '../middleware/asyncHandler.js';
 import { requireMessageQuota } from '../lib/entitlements.js';
@@ -26,6 +27,12 @@ function serialize(conversation) {
     lastDirection: conversation.lastDirection,
     lastInboundAt: conversation.lastInboundAt ?? null,
     unreadCount: conversation.unreadCount,
+    status: conversation.status,
+    priority: conversation.priority,
+    tags: conversation.tags ?? [],
+    assignedToUserId: conversation.assignedToUserId ?? null,
+    notes: conversation.notes ?? [],
+    firstContactAt: conversation.createdAt,
 
     // Computed per request rather than stored — it goes stale by the second,
     // and the client needs to know before it lets someone type a reply.
@@ -47,17 +54,25 @@ conversationsRouter.get(
 
     if (req.query.providerType) query.providerType = req.query.providerType;
     if (req.query.unread === 'true') query.unreadCount = { $gt: 0 };
+    if (req.query.status) query.status = req.query.status;
     if (req.query.search) {
       const pattern = new RegExp(String(req.query.search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
       query.$or = [{ contact: pattern }, { contactName: pattern }, { lastMessagePreview: pattern }];
     }
 
-    const [conversations, unreadTotal] = await Promise.all([
+    const [conversations, unreadTotal, openTotal, teammates] = await Promise.all([
       Conversation.find(query).sort({ lastMessageAt: -1 }).limit(limit),
-      Conversation.countDocuments({ organizationId: req.session.organizationId, unreadCount: { $gt: 0 } })
+      Conversation.countDocuments({ organizationId: req.session.organizationId, unreadCount: { $gt: 0 } }),
+      Conversation.countDocuments({ organizationId: req.session.organizationId, status: 'open' }),
+      User.find({ organizationId: req.session.organizationId }).select('name email')
     ]);
 
-    res.json({ conversations: conversations.map(serialize), unreadTotal });
+    res.json({
+      conversations: conversations.map(serialize),
+      unreadTotal,
+      openTotal,
+      teammates: teammates.map((user) => ({ id: user.id, name: user.name || user.email }))
+    });
   })
 );
 
@@ -104,14 +119,87 @@ conversationsRouter.post(
   '/:id/read',
   requireAuth,
   asyncHandler(async (req, res) => {
+    // An atomic update rather than load-modify-save. Marking a thread read is
+    // the most concurrent write in the app — two panes, a poll and a click can
+    // all fire it at once — and a read-then-save loses that race with a
+    // version conflict, which surfaced as a 500 on opening a conversation.
+    const conversation = await Conversation.findOneAndUpdate(
+      { _id: req.params.id, organizationId: req.session.organizationId },
+      { $set: { unreadCount: 0, lastReadAt: new Date() } },
+      { new: true }
+    );
+
+    if (!conversation) return res.status(404).json({ error: 'Conversation not found' });
+    res.json(serialize(conversation));
+  })
+);
+
+/**
+ * The handling side of a conversation: whether it still needs someone, who
+ * owns it, how urgent, and how it's labelled. Separate from replying, because
+ * closing a thread is a decision rather than a message.
+ */
+conversationsRouter.patch(
+  '/:id',
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
     const conversation = await findForOrg(req);
     if (!conversation) return res.status(404).json({ error: 'Conversation not found' });
 
-    conversation.unreadCount = 0;
-    conversation.lastReadAt = new Date();
+    const { status, priority, assignedToUserId, tags } = req.body ?? {};
+
+    if (status !== undefined) {
+      if (!['open', 'closed'].includes(status)) return res.status(400).json({ error: 'status must be open or closed' });
+      conversation.status = status;
+      conversation.closedAt = status === 'closed' ? new Date() : undefined;
+    }
+
+    if (priority !== undefined) {
+      if (!['low', 'medium', 'high'].includes(priority)) return res.status(400).json({ error: 'Unknown priority' });
+      conversation.priority = priority;
+    }
+
+    if (assignedToUserId !== undefined) {
+      if (assignedToUserId === null || assignedToUserId === '') {
+        conversation.assignedToUserId = null;
+      } else {
+        // Assigning outside the organization would leak the thread to someone
+        // who cannot see it, so the person has to be a teammate.
+        const teammate = await User.findOne({ _id: assignedToUserId, organizationId: req.session.organizationId });
+        if (!teammate) return res.status(400).json({ error: 'That person is not in this organization' });
+        conversation.assignedToUserId = teammate._id;
+      }
+    }
+
+    if (tags !== undefined) {
+      if (!Array.isArray(tags)) return res.status(400).json({ error: 'tags must be an array' });
+      conversation.tags = [...new Set(tags.map((tag) => String(tag).trim()).filter(Boolean))].slice(0, 20);
+    }
+
+    await conversation.save();
+    res.json(serialize(conversation));
+  })
+);
+
+/** An internal note. Never sent anywhere — it exists for the next teammate. */
+conversationsRouter.post(
+  '/:id/notes',
+  requireRole('admin'),
+  asyncHandler(async (req, res) => {
+    const conversation = await findForOrg(req);
+    if (!conversation) return res.status(404).json({ error: 'Conversation not found' });
+
+    const body = String(req.body?.body ?? '').trim();
+    if (!body) return res.status(400).json({ error: 'A note needs some text' });
+
+    conversation.notes.push({
+      body,
+      authorId: req.session.userId,
+      authorName: req.session.name || req.session.email
+    });
     await conversation.save();
 
-    res.json(serialize(conversation));
+    res.status(201).json(serialize(conversation));
   })
 );
 

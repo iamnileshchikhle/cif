@@ -275,6 +275,21 @@ test('opening a thread clears its unread count', async () => {
   assert.equal((await (await api('/')).json()).unreadTotal, 0);
 });
 
+test('marking read twice at once does not conflict', async () => {
+  // Two panes, a poll and a click can all fire this at the same moment. A
+  // read-then-save loses that race with a Mongoose version conflict, which
+  // surfaced as a 500 the moment a conversation was opened.
+  await inbound(waCredential, '919876543210', 'hi');
+  const [conversation] = (await (await api('/')).json()).conversations;
+
+  const results = await Promise.all(
+    Array.from({ length: 5 }, () => api(`/${conversation.id}/read`, { method: 'POST' }))
+  );
+
+  assert.deepEqual([...new Set(results.map((r) => r.status))], [200], 'every concurrent read should succeed');
+  assert.equal((await Conversation.findById(conversation.id)).unreadCount, 0);
+});
+
 test('a stale WhatsApp thread refuses a free-form reply and says why', async () => {
   await inbound(waCredential, '919876543210', 'hello', new Date(Date.now() - SESSION_WINDOW_MS - 60_000));
   const [conversation] = (await (await api('/')).json()).conversations;
@@ -318,6 +333,87 @@ test('a reply goes back down the line it arrived on', async () => {
   assert.equal(String(sent.credentialId), waCredential.id, 'and so did the line');
 });
 
+/* ------------------------------------------------------------- handling */
+
+test('a conversation starts open and can be closed and reopened', async () => {
+  await inbound(waCredential, '919876543210', 'hi');
+  const [conversation] = (await (await api('/')).json()).conversations;
+  assert.equal(conversation.status, 'open', 'a new thread needs someone by default');
+
+  const closed = await (await api(`/${conversation.id}`, { method: 'PATCH', body: { status: 'closed' } })).json();
+  assert.equal(closed.status, 'closed');
+
+  // Closing is a decision, not a side effect of reading — the unread count
+  // and the status move independently.
+  assert.equal((await (await api('/?status=open')).json()).conversations.length, 0);
+  assert.equal((await (await api('/?status=closed')).json()).conversations.length, 1);
+
+  const reopened = await (await api(`/${conversation.id}`, { method: 'PATCH', body: { status: 'open' } })).json();
+  assert.equal(reopened.status, 'open');
+});
+
+test('priority and tags are validated, not just stored', async () => {
+  await inbound(waCredential, '919876543210', 'hi');
+  const [conversation] = (await (await api('/')).json()).conversations;
+
+  const good = await (await api(`/${conversation.id}`, {
+    method: 'PATCH',
+    body: { priority: 'high', tags: ['refund', ' vip ', 'refund', ''] }
+  })).json();
+  assert.equal(good.priority, 'high');
+  assert.deepEqual(good.tags, ['refund', 'vip'], 'tags are trimmed and deduped, and blanks dropped');
+
+  assert.equal((await api(`/${conversation.id}`, { method: 'PATCH', body: { priority: 'urgent' } })).status, 400);
+  assert.equal((await api(`/${conversation.id}`, { method: 'PATCH', body: { status: 'archived' } })).status, 400);
+  assert.equal((await api(`/${conversation.id}`, { method: 'PATCH', body: { tags: 'refund' } })).status, 400);
+});
+
+test('a conversation can only be assigned to someone in the organization', async () => {
+  await inbound(waCredential, '919876543210', 'hi');
+  const [conversation] = (await (await api('/')).json()).conversations;
+
+  const me = await User.findOne({ email: 'admin@inbox.local' });
+  const stranger = await User.findOne({ email: 'admin@otherinbox.local' });
+
+  const assigned = await (await api(`/${conversation.id}`, { method: 'PATCH', body: { assignedToUserId: me.id } })).json();
+  assert.equal(String(assigned.assignedToUserId), me.id);
+
+  // Assigning across organizations would put the thread in front of someone
+  // who cannot open it.
+  const response = await api(`/${conversation.id}`, { method: 'PATCH', body: { assignedToUserId: stranger.id } });
+  assert.equal(response.status, 400);
+  assert.match((await response.json()).error, /not in this organization/);
+
+  const cleared = await (await api(`/${conversation.id}`, { method: 'PATCH', body: { assignedToUserId: null } })).json();
+  assert.equal(cleared.assignedToUserId, null);
+});
+
+test('notes are recorded against the conversation and never sent', async () => {
+  await inbound(waCredential, '919876543210', 'hi');
+  const [conversation] = (await (await api('/')).json()).conversations;
+
+  const withNote = await (await api(`/${conversation.id}/notes`, {
+    method: 'POST',
+    body: { body: 'Refunded on the 4th — waiting on the courier.' }
+  })).json();
+
+  assert.equal(withNote.notes.length, 1);
+  assert.match(withNote.notes[0].body, /Refunded/);
+  assert.equal(withNote.notes[0].authorName, 'admin@inbox.local', 'a note says who wrote it');
+
+  assert.equal(await Message.countDocuments({ direction: 'outbound' }), 0, 'a note is not a message');
+  assert.equal((await api(`/${conversation.id}/notes`, { method: 'POST', body: { body: '   ' } })).status, 400);
+});
+
+test('the list carries the team, so assignment can show a person', async () => {
+  await inbound(waCredential, '919876543210', 'hi');
+  const body = await (await api('/')).json();
+
+  assert.ok(body.teammates.length >= 2);
+  assert.ok(body.teammates.every((mate) => mate.id && mate.name));
+  assert.equal(body.openTotal, 1);
+});
+
 test('viewers can read the inbox but not reply', async () => {
   await inbound(waCredential, '919876543210', 'hi');
   const [conversation] = (await (await api('/')).json()).conversations;
@@ -325,6 +421,8 @@ test('viewers can read the inbox but not reply', async () => {
   assert.equal((await api('/', { cookie: viewerCookie })).status, 200);
   assert.equal((await api(`/${conversation.id}/messages`, { cookie: viewerCookie })).status, 200);
   assert.equal((await api(`/${conversation.id}/reply`, { method: 'POST', cookie: viewerCookie, body: { text: 'hi' } })).status, 403);
+  assert.equal((await api(`/${conversation.id}`, { method: 'PATCH', cookie: viewerCookie, body: { status: 'closed' } })).status, 403);
+  assert.equal((await api(`/${conversation.id}/notes`, { method: 'POST', cookie: viewerCookie, body: { body: 'x' } })).status, 403);
 });
 
 test('one organization cannot see or touch another\'s conversations', async () => {
@@ -336,4 +434,6 @@ test('one organization cannot see or touch another\'s conversations', async () =
   assert.equal((await api(`/${conversation.id}/messages`, { cookie: otherOrgCookie })).status, 404);
   assert.equal((await api(`/${conversation.id}/read`, { method: 'POST', cookie: otherOrgCookie })).status, 404);
   assert.equal((await api(`/${conversation.id}/reply`, { method: 'POST', cookie: otherOrgCookie, body: { text: 'x' } })).status, 404);
+  assert.equal((await api(`/${conversation.id}`, { method: 'PATCH', cookie: otherOrgCookie, body: { status: 'closed' } })).status, 404);
+  assert.equal((await api(`/${conversation.id}/notes`, { method: 'POST', cookie: otherOrgCookie, body: { body: 'x' } })).status, 404);
 });

@@ -2401,3 +2401,163 @@ a.btn:hover,
 }
 
 .search-box:focus-within { border-color: var(--accent); }
+
+/* Inbox: three panes ---------------------------------------------------- */
+
+.tile.round { border-radius: 50%; width: 38px; height: 38px; }
+.tile.pip {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+}
+
+.conv-avatar { position: relative; display: inline-block; flex: none; }
+
+.channel-pick .tile.round { box-shadow: 0 1px 3px rgb(0 0 0 / 0.18); }
+.channel-pick.on { border-color: var(--accent); }
+
+.conversation-scroll { overflow-y: auto; flex: 1; min-height: 0; }
+
+.conv-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.55rem 0.8rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.conv-group-head:disabled { cursor: default; }
+.conv-group-head .chevron { transition: transform 0.15s ease; transform: rotate(-90deg); }
+.conv-group-head .chevron.open { transform: rotate(0deg); }
+.conv-group-count { margin-left: auto; }
+
+.conv-done { color: var(--success); }
+
+/* The thread pane and the contact panel share the space to the right of the
+   list; the panel is the first thing dropped when the window gets narrow. */
+.thread-main { display: grid; grid-template-columns: minmax(0, 1fr) 280px; flex: 1; min-height: 0; }
+.thread-column { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+.thread-who { min-width: 0; }
+.thread-actions { margin-left: auto; display: flex; align-items: center; gap: 0.5rem; }
+
+.status-select,
+.thread-details select {
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 0.3rem 0.5rem;
+  font: inherit;
+  font-size: 0.8rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.day-divider { display: flex; justify-content: center; margin: 0.6rem 0 0.4rem; }
+.day-divider span {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+}
+
+/* A note is not a message, so it never looks like one. */
+.thread-note {
+  align-self: center;
+  max-width: 80%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  background: var(--warning-bg);
+  border: 1px dashed var(--warning);
+  border-radius: 8px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.8rem;
+  margin: 0.3rem 0;
+}
+
+.window-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0.7rem 1rem;
+  background: var(--warning-bg);
+  color: var(--warning);
+  font-size: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.composer { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.composer-tabs { display: flex; gap: 0.8rem; border-bottom: 1px solid var(--line); margin-bottom: 0.2rem; }
+.composer-tabs button {
+  border: 0;
+  background: none;
+  color: var(--ink-muted);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0 0 0.4rem;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+}
+.composer-tabs button.on { color: var(--accent); border-bottom-color: var(--accent); }
+
+.composer select {
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 0.45rem 0.55rem;
+  font: inherit;
+  font-size: 0.85rem;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.composer-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-size: 0.75rem; }
+
+.thread-details {
+  border-left: 1px solid var(--line);
+  background: var(--surface);
+  padding: 0.9rem 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-height: 0;
+}
+
+.thread-details h3 { margin: 0.6rem 0 0.1rem; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-muted); }
+.thread-details h3:first-child { margin-top: 0; }
+
+.detail-card {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+}
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 0.3rem; font-size: 0.8rem; }
+.tag-row .pill { display: inline-flex; align-items: center; gap: 0.25rem; }
+.tag-x { border: 0; background: none; color: inherit; cursor: pointer; font-size: 0.9rem; line-height: 1; padding: 0; }
+
+@media (max-width: 1180px) {
+  /* The contact panel is the first thing to go: the thread is why you're here. */
+  .thread-main { grid-template-columns: minmax(0, 1fr); }
+  .thread-details { display: none; }
+}

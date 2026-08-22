@@ -27,7 +27,34 @@ const conversationSchema = new mongoose.Schema(
     lastInboundAt: { type: Date },
 
     unreadCount: { type: Number, default: 0 },
-    lastReadAt: { type: Date }
+    lastReadAt: { type: Date },
+
+    // Whether this still needs someone. Kept explicit rather than inferred
+    // from unread: a thread can be read and still unresolved, and closing one
+    // is a decision a person makes, not a side effect of scrolling past it.
+    status: { type: String, enum: ['open', 'closed'], default: 'open', index: true },
+    closedAt: { type: Date },
+
+    assignedToUserId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    priority: { type: String, enum: ['low', 'medium', 'high'], default: 'medium' },
+    tags: { type: [String], default: [] },
+
+    // Internal notes — visible to the team, never sent to the contact. Small
+    // and bounded per conversation, so embedded rather than its own collection.
+    notes: {
+      type: [
+        new mongoose.Schema(
+          {
+            body: { type: String, required: true, trim: true },
+            authorId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+            authorName: { type: String, default: '' },
+            createdAt: { type: Date, default: Date.now }
+          },
+          { _id: true }
+        )
+      ],
+      default: []
+    }
   },
   { timestamps: true }
 );
