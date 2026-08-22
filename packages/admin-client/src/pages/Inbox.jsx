@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
 import { summarizeMessage } from 'cif/message-preview';
 import { api } from '../api/client.js';
@@ -45,7 +46,9 @@ export function Inbox() {
 
   const [conversations, setConversations] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
-  const [channel, setChannel] = useState('All');
+  // Tapping a channel on Home lands here already filtered to it.
+  const [params] = useSearchParams();
+  const [channel, setChannel] = useState(params.get('channel') ?? 'All');
   const [search, setSearch] = useState('');
   const [error, setError] = useState(null);
 

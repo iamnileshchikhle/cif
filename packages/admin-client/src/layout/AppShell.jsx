@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
+import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
@@ -23,8 +24,9 @@ import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 // Imported one icon per path rather than from the package root — the barrel
 // pulls in the whole ~10k icon set, which makes the dev server crawl.
 const NAV_ITEMS = [
-  { to: '/', label: 'Dashboard', Icon: DashboardOutlined, end: true },
+  { to: '/', label: 'Home', Icon: GridViewOutlined, end: true },
   { to: '/inbox', label: 'Inbox', Icon: ChatBubbleOutlineOutlined },
+  { to: '/dashboard', label: 'Reports', Icon: DashboardOutlined },
   { to: '/flows', label: 'Automations', Icon: AutoAwesomeOutlined },
   { to: '/channels', label: 'Channels', Icon: LinkOutlined },
   { to: '/templates', label: 'Templates', Icon: DescriptionOutlined },
@@ -44,7 +46,8 @@ const STORAGE_KEY = 'cif.nav.collapsed';
 // Pages reachable from somewhere other than the sidebar still need a topbar
 // heading, so titles live in their own map rather than being derived from NAV_ITEMS.
 const PAGE_TITLES = {
-  '/': 'Dashboard',
+  '/': 'Home',
+  '/dashboard': 'Reports',
   '/inbox': 'Inbox',
   '/flows': 'Automations',
   '/channels': 'Channels',

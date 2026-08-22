@@ -5,6 +5,7 @@ import { ProtectedRoute } from './components/ProtectedRoute.jsx';
 import { AppShell } from './layout/AppShell.jsx';
 import { Login } from './pages/Login.jsx';
 import { Signup } from './pages/Signup.jsx';
+import { Home } from './pages/Home.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Inbox } from './pages/Inbox.jsx';
 import { Flows } from './pages/Flows.jsx';
@@ -36,7 +37,8 @@ export default function App() {
             <Route path="/signup" element={<Signup />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<AppShell />}>
-                <Route index element={<Dashboard />} />
+                <Route index element={<Home />} />
+                <Route path="dashboard" element={<Dashboard />} />
                 <Route path="inbox" element={<Inbox />} />
                 <Route path="flows" element={<Flows />} />
                 <Route path="channels" element={<Connections />} />

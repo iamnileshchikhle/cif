@@ -155,20 +155,20 @@ function CONNECTOR_KEYS_INTERNAL() {
 }
 
 
-// How each platform shows up in the console: a tinted monogram rather than a
-// logo file, so a channel reads at any size with no asset pipeline and no
-// trademark to clear.
+// Each platform's own brand colour and a monogram fallback. The client draws
+// the real mark on top of this colour; the monogram is only used for a channel
+// we have no glyph for.
 const BRAND = {
-  whatsapp: { mono: 'W', tint: '#2a8a5e' },
-  messenger: { mono: 'M', tint: '#3b6fd4' },
-  instagram: { mono: 'IG', tint: '#b8497e' },
-  telegram: { mono: 'T', tint: '#2f89b8' },
+  whatsapp: { mono: 'W', tint: '#25D366' },
+  messenger: { mono: 'M', tint: '#0084FF' },
+  instagram: { mono: 'IG', tint: '#E1306C' },
+  telegram: { mono: 'T', tint: '#26A5E4' },
   email: { mono: 'E', tint: '#6b6f7a' },
-  sms: { mono: 'S', tint: '#8a5cc4' },
-  tiktok: { mono: 'TT', tint: '#2b2f36' },
-  twitter: { mono: 'X', tint: '#3a3f47' },
-  youtube: { mono: 'YT', tint: '#c0453a' },
-  linkedin: { mono: 'in', tint: '#26608f' },
+  sms: { mono: 'S', tint: '#7C5BD0' },
+  tiktok: { mono: 'TT', tint: '#111114' },
+  twitter: { mono: 'X', tint: '#0f0f10' },
+  youtube: { mono: 'YT', tint: '#FF0000' },
+  linkedin: { mono: 'in', tint: '#0A66C2' },
 };
 
 for (const [key, brand] of Object.entries(BRAND)) {

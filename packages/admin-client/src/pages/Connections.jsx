@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CONNECTORS } from 'cif/connector-registry';
 import { api } from '../api/client.js';
+import { ChannelTile as Tile } from '../components/ChannelTile.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // Connecting an account is the moment someone decides whether to trust this
@@ -15,20 +15,6 @@ const FILTERS = [
   { key: 'token', label: 'Token' },
   { key: 'demo', label: 'Demo only' }
 ];
-
-function brandOf(key) {
-  const connector = CONNECTORS[key];
-  return { mono: connector?.mono ?? String(key).slice(0, 2).toUpperCase(), tint: connector?.tint ?? '#6b6f7a' };
-}
-
-function Tile({ connector, size = '' }) {
-  const { mono, tint } = brandOf(connector);
-  return (
-    <span className={`tile ${size}`.trim()} style={{ background: tint }} aria-hidden="true">
-      {mono}
-    </span>
-  );
-}
 
 export function Connections() {
   const { user } = useAuth();
@@ -159,7 +145,7 @@ export function Connections() {
 
       {connections.length === 0 && tokenAccounts.length === 0 ? (
         <div className="empty">
-          <Tile connector="whatsapp" size="lg" />
+          <Tile channel="whatsapp" size="lg" />
           <h3>Connect your first channel</h3>
           <p>
             CIF acts on behalf of an account you connect once. Sign in to the platform and pick the Page, number or
@@ -184,7 +170,7 @@ export function Connections() {
                   className={`account-card${broken ? ' attention' : connection.isDemo ? ' watch' : ''}`}
                 >
                   <div className="acct-id">
-                    <Tile connector={connection.connector} />
+                    <Tile channel={connection.connector} />
                     <div style={{ minWidth: 0 }}>
                       <div className="acct-name">
                         <Link to={`/channels/${connection.id}`}>
@@ -259,7 +245,7 @@ export function Connections() {
             {tokenAccounts.map((credential) => (
               <div key={credential.id} className="account-card">
                 <div className="acct-id">
-                  <Tile connector={credential.providerType} />
+                  <Tile channel={credential.providerType} />
                   <div style={{ minWidth: 0 }}>
                     <div className="acct-name">{credential.label}</div>
                     <div className="acct-handle">{byKey[credential.providerType]?.label ?? credential.providerType}</div>
@@ -318,7 +304,7 @@ export function Connections() {
         {available.map((connector) => (
           <div key={connector.key} className="connector-card">
             <div className="connector-head">
-              <Tile connector={connector.key} />
+              <Tile channel={connector.key} />
               <div>
                 <div className="acct-name">{connector.label}</div>
                 <div className="muted" style={{ fontSize: '0.75rem' }}>
@@ -430,7 +416,7 @@ function ConsentDialog({ connector, busy, onCancel, onContinue }) {
             <h3>Continue to {connector.label}?</h3>
             <p className="muted">CIF is asking to connect your {connector.label} account.</p>
           </div>
-          <Tile connector={connector.key} size="lg" />
+          <Tile channel={connector.key} size="lg" />
         </div>
 
         <div className="modal-body">
@@ -518,7 +504,7 @@ function AssetDialog({ connection, onClose, onDone }) {
               onClick={() => setChosen(asset.id)}
             >
               <span className="tickbox">✓</span>
-              <Tile connector={connection.connector} size="sm" />
+              <Tile channel={connection.connector} size="sm" />
               <span style={{ minWidth: 0 }}>
                 <span className="acct-name">{asset.name}</span>
                 <span className="muted" style={{ display: 'block', fontSize: '0.75rem' }}>
@@ -559,7 +545,7 @@ function ConfirmDisconnect({ connection, connector, onCancel, onConfirm }) {
             <h3>Disconnect {connection.externalAccountName || connection.externalAccountId}?</h3>
             <p className="muted">CIF stops acting on this account immediately.</p>
           </div>
-          <Tile connector={connection.connector} size="lg" />
+          <Tile channel={connection.connector} size="lg" />
         </div>
 
         <div className="modal-body">
