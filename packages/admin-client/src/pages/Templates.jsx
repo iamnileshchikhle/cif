@@ -303,9 +303,9 @@ export function Templates() {
               <div className="field">
                 <label>Preview</label>
               </div>
-              <div className="bubble">
+              <div className="preview-bubble">
                 {renderPreview(draftBody || selected.body, draftExampleValues)}
-                <div className="bubble-meta">
+                <div className="preview-bubble-meta">
                   {selected.name} · {TEMPLATE_CAPABILITIES[selected.providerType].label}
                 </div>
               </div>

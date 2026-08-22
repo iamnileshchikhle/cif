@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
 import { summarizeMessage } from 'cif/message-preview';
 import { api } from '../api/client.js';
+import { ChannelTile, brandOf } from '../components/ChannelTile.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 
 // New messages arrive by webhook, not by anything this tab did, so the only way
@@ -9,7 +10,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 // making the list query a background job.
 const POLL_MS = 10_000;
 
-const CHANNEL_FILTERS = ['All', ...Object.keys(MESSAGE_CAPABILITIES)];
+
 
 function relativeTime(value) {
   const seconds = Math.round((Date.now() - new Date(value).getTime()) / 1000);
@@ -48,14 +49,20 @@ export function Inbox() {
   const [search, setSearch] = useState('');
   const [error, setError] = useState(null);
 
+  // The channel list is derived from an unfiltered fetch, so switching to a
+  // channel never removes the tile you'd switch back with.
+  const [allConversations, setAllConversations] = useState([]);
+
   const loadList = useCallback(async () => {
     const params = new URLSearchParams();
-    if (channel !== 'All') params.set('providerType', channel);
     if (search.trim()) params.set('search', search.trim());
 
     try {
       const data = await api.get(`/conversations?${params.toString()}`);
-      setConversations(data.conversations);
+      setAllConversations(data.conversations);
+      setConversations(
+        channel === 'All' ? data.conversations : data.conversations.filter((c) => c.providerType === channel)
+      );
       return data.conversations;
     } catch (err) {
       setError(err.message);
@@ -74,6 +81,19 @@ export function Inbox() {
 
   const selected = conversations.find((conversation) => conversation.id === selectedId) ?? null;
 
+  // One tile per channel that actually has a conversation, ordered by how
+  // recently it was used — a strip of ten mostly-empty channels is noise.
+  const channelsPresent = [];
+  for (const conversation of allConversations) {
+    let entry = channelsPresent.find((item) => item.key === conversation.providerType);
+    if (!entry) {
+      entry = { key: conversation.providerType, unread: 0 };
+      channelsPresent.push(entry);
+    }
+    entry.unread += conversation.unreadCount;
+  }
+  const totalUnread = allConversations.reduce((sum, conversation) => sum + conversation.unreadCount, 0);
+
   return (
     <div className="inbox" data-view={selectedId ? 'thread' : 'list'}>
       <aside className="inbox-list">
@@ -85,15 +105,29 @@ export function Inbox() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
-          <div className="toolbar">
-            {CHANNEL_FILTERS.map((option) => (
+
+          <div className="channel-strip">
+            <button
+              type="button"
+              className={`channel-pick${channel === 'All' ? ' on' : ''}`}
+              onClick={() => setChannel('All')}
+              title="Every channel"
+            >
+              <span className="tile all-tile">All</span>
+              {totalUnread > 0 && <span className="pick-badge">{totalUnread}</span>}
+            </button>
+
+            {channelsPresent.map(({ key, unread }) => (
               <button
-                key={option}
+                key={key}
                 type="button"
-                className={`chip${channel === option ? ' active' : ''}`}
-                onClick={() => setChannel(option)}
+                className={`channel-pick${channel === key ? ' on' : ''}`}
+                onClick={() => setChannel(key)}
+                title={brandOf(key).label}
+                aria-pressed={channel === key}
               >
-                {option === 'All' ? 'All' : MESSAGE_CAPABILITIES[option]?.label ?? option}
+                <ChannelTile channel={key} />
+                {unread > 0 && <span className="pick-badge">{unread}</span>}
               </button>
             ))}
           </div>
@@ -211,7 +245,7 @@ function Thread({ conversation, isAdmin, onChanged, onBack }) {
         </div>
       </header>
 
-      <div className="thread-scroll">
+      <div className="thread-scroll" data-channel={conversation.providerType}>
         {error && <p className="form-error">{error}</p>}
 
         {messages.map((message) => (

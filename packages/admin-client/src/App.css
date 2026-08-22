@@ -580,7 +580,10 @@ table.data tr.row-selected {
   background: var(--surface-2);
 }
 
-.bubble {
+/* A static preview of a message on Compose and Templates. Deliberately not
+   called .bubble — the Inbox's chat bubble owns that name, and when both had
+   it the preview's `color` leaked onto outbound chat timestamps. */
+.preview-bubble {
   max-width: 260px;
   background: var(--surface-2);
   border: 1px solid var(--line);
@@ -590,7 +593,7 @@ table.data tr.row-selected {
   margin-top: 0.3rem;
 }
 
-.bubble-meta {
+.preview-bubble-meta {
   font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
   font-size: 0.68rem;
   color: var(--ink-muted);
@@ -1988,3 +1991,84 @@ table.data td {
   .bubble { max-width: 88%; }
   .toolbar { flex-wrap: wrap; }
 }
+
+/* Channel strip + chat wallpaper -------------------------------------- */
+
+.channel-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.channel-pick {
+  position: relative;
+  border: 2px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  padding: 2px;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.channel-pick:hover { border-color: var(--line-strong); }
+
+/* The ring, not a colour change, marks the chosen channel — the tile's own
+   tint has to stay accurate whether or not it's selected. */
+.channel-pick.on { border-color: var(--accent); }
+
+.all-tile {
+  background: var(--surface-2) !important;
+  color: var(--ink-muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+}
+
+.pick-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+  border: 1px solid var(--surface);
+}
+
+/* A woven pattern behind the thread, the way every chat app does it. Drawn in
+   currentColor at low alpha rather than shipped as an image, so it costs
+   nothing and inverts correctly in dark mode. */
+.thread-scroll {
+  position: relative;
+  background-color: var(--paper);
+  background-image:
+    repeating-linear-gradient(45deg, var(--wallpaper-ink) 0 1px, transparent 1px 11px),
+    repeating-linear-gradient(-45deg, var(--wallpaper-ink) 0 1px, transparent 1px 11px);
+  background-attachment: local;
+}
+
+:root { --wallpaper-ink: rgb(20 30 28 / 0.045); }
+[data-theme='dark'] { --wallpaper-ink: rgb(230 240 238 / 0.035); }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --wallpaper-ink: rgb(230 240 238 / 0.035); }
+}
+
+/* Each channel washes its own tint over the paper, so which line you're
+   replying on is readable from the background alone. */
+.thread-scroll[data-channel='whatsapp'] { background-color: color-mix(in srgb, #2a8a5e 5%, var(--paper)); }
+.thread-scroll[data-channel='instagram'] { background-color: color-mix(in srgb, #b8497e 5%, var(--paper)); }
+.thread-scroll[data-channel='messenger'] { background-color: color-mix(in srgb, #3b6fd4 5%, var(--paper)); }
+.thread-scroll[data-channel='telegram'] { background-color: color-mix(in srgb, #2f89b8 5%, var(--paper)); }
+.thread-scroll[data-channel='sms'] { background-color: color-mix(in srgb, #8a5cc4 5%, var(--paper)); }
+.thread-scroll[data-channel='email'] { background-color: color-mix(in srgb, #6b6f7a 5%, var(--paper)); }
+.thread-scroll[data-channel='tiktok'] { background-color: color-mix(in srgb, #2b2f36 5%, var(--paper)); }
+.thread-scroll[data-channel='twitter'] { background-color: color-mix(in srgb, #3a3f47 5%, var(--paper)); }
+.thread-scroll[data-channel='youtube'] { background-color: color-mix(in srgb, #c0453a 5%, var(--paper)); }
+.thread-scroll[data-channel='linkedin'] { background-color: color-mix(in srgb, #26608f 5%, var(--paper)); }

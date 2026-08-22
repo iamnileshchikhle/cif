@@ -46,8 +46,17 @@ export function Connections() {
   const [confirmFor, setConfirmFor] = useState(null);
   const [busy, setBusy] = useState(false);
 
+  // Three screens used to answer "what channels do I have": this one, plus a
+  // status table and a credential list. It now asks for all three sources so
+  // the question has one place to be answered.
   const load = useCallback(() => {
-    api.get('/connections').then(setData).catch((err) => setError(err.message));
+    Promise.all([
+      api.get('/connections'),
+      api.get('/credentials').catch(() => []),
+      api.get('/billing').then((billing) => billing.plan).catch(() => null)
+    ])
+      .then(([connections, credentials, plan]) => setData({ ...connections, credentials, plan }))
+      .catch((err) => setError(err.message));
   }, []);
 
   useEffect(load, [load]);
@@ -74,7 +83,7 @@ export function Connections() {
 
   if (!data) return error ? <p className="form-error">{error}</p> : <p className="muted">Loading…</p>;
 
-  const { connectors, connections } = data;
+  const { connectors, connections, credentials = [], plan } = data;
   const byKey = Object.fromEntries(connectors.map((connector) => [connector.key, connector]));
 
   async function beginSignIn(key) {
@@ -136,12 +145,19 @@ export function Connections() {
 
   const available = connectors.filter(matches);
 
+  // Credentials that came from a pasted secret rather than a sign-in. They have
+  // no Connection row, so they'd otherwise vanish from this screen entirely.
+  const fromConnection = new Set(
+    credentials.filter((credential) => credential.config?.connectionId).map((credential) => credential.id)
+  );
+  const tokenAccounts = credentials.filter((credential) => !fromConnection.has(credential.id));
+
   return (
     <div>
       {error && <p className="form-error">{error}</p>}
       {notice && <p className="form-success">{notice}</p>}
 
-      {connections.length === 0 ? (
+      {connections.length === 0 && tokenAccounts.length === 0 ? (
         <div className="empty">
           <Tile connector="whatsapp" size="lg" />
           <h3>Connect your first channel</h3>
@@ -153,8 +169,8 @@ export function Connections() {
       ) : (
         <>
           <div className="section-head">
-            <h3>Connected accounts</h3>
-            <span className="muted">{connections.length}</span>
+            <h3>Your accounts</h3>
+            <span className="muted">{connections.length + tokenAccounts.length}</span>
           </div>
 
           <div className="connector-grid">
@@ -171,7 +187,7 @@ export function Connections() {
                     <Tile connector={connection.connector} />
                     <div style={{ minWidth: 0 }}>
                       <div className="acct-name">
-                        <Link to={`/connections/${connection.id}`}>
+                        <Link to={`/channels/${connection.id}`}>
                           {connection.externalAccountName || connection.externalAccountId}
                         </Link>
                       </div>
@@ -197,7 +213,7 @@ export function Connections() {
 
                   {menuFor === connection.id && (
                     <div className="menu" onClick={(event) => event.stopPropagation()}>
-                      <Link className="btn link" to={`/connections/${connection.id}`}>
+                      <Link className="btn link" to={`/channels/${connection.id}`}>
                         Open profile
                       </Link>
                       {connection.isDemo && (
@@ -239,12 +255,42 @@ export function Connections() {
                 </div>
               );
             })}
+
+            {tokenAccounts.map((credential) => (
+              <div key={credential.id} className="account-card">
+                <div className="acct-id">
+                  <Tile connector={credential.providerType} />
+                  <div style={{ minWidth: 0 }}>
+                    <div className="acct-name">{credential.label}</div>
+                    <div className="acct-handle">{byKey[credential.providerType]?.label ?? credential.providerType}</div>
+                  </div>
+                  {isAdmin && (
+                    <Link className="btn link" style={{ marginLeft: 'auto' }} to="/credentials">
+                      Edit
+                    </Link>
+                  )}
+                </div>
+
+                <div className="acct-foot">
+                  {credential.config?.demo ? (
+                    <span className="pill warning">demo</span>
+                  ) : credential.lastTestStatus === 'verified' ? (
+                    <span className="pill success">verified</span>
+                  ) : credential.lastTestStatus === 'failed' ? (
+                    <span className="pill critical">failed</span>
+                  ) : (
+                    <span className="pill neutral">untested</span>
+                  )}
+                  <span className="muted">set up with a token</span>
+                </div>
+              </div>
+            ))}
           </div>
         </>
       )}
 
       <div className="section-head">
-        <h3>Available channels</h3>
+        <h3>Add a channel</h3>
         <span className="muted">{available.length}</span>
       </div>
 
@@ -283,6 +329,13 @@ export function Connections() {
 
             <p className="muted">{connector.blurb}</p>
             {connector.note && <p className="field-hint">{connector.note}</p>}
+
+            {/* The old status table existed to answer this one question. */}
+            {plan && connector.sendImplemented && !plan.allowedProviderTypes.includes(connector.key) && (
+              <p className="field-hint">
+                Not on your {plan.name} plan. <Link to="/settings">Upgrade</Link> to use it.
+              </p>
+            )}
 
             {isAdmin && (
               <div className="toolbar" style={{ marginBottom: 0, flexWrap: 'wrap' }}>

@@ -18,7 +18,7 @@ export const TOPICS = [
     title: 'How do I connect WhatsApp?',
     keywords: ['meta', 'facebook', 'wa', 'business', 'phone number id', 'access token', 'waba'],
     adminOnly: true,
-    link: { to: '/connections', label: 'Open Channels' },
+    link: { to: '/channels', label: 'Open Channels' },
     blocks: [
       { p: 'WhatsApp goes through the Meta Cloud API, so you need a Meta developer account with a WhatsApp app set up first.' },
       {
@@ -41,7 +41,7 @@ export const TOPICS = [
     title: 'How do I set up email sending?',
     keywords: ['smtp', 'gmail', 'nodemailer', 'mail', 'app password', 'from address'],
     adminOnly: true,
-    link: { to: '/connections', label: 'Open Channels' },
+    link: { to: '/channels', label: 'Open Channels' },
     blocks: [
       { p: 'Email is plain SMTP, so anything with SMTP credentials works — Gmail, your own mail server, or a transactional provider.' },
       {
@@ -63,7 +63,7 @@ export const TOPICS = [
     title: 'How do I set up SMS?',
     keywords: ['twilio', 'text message', 'account sid', 'auth token', 'from number'],
     adminOnly: true,
-    link: { to: '/connections', label: 'Open Channels' },
+    link: { to: '/channels', label: 'Open Channels' },
     blocks: [
       { p: 'SMS runs on Twilio.' },
       {
@@ -81,7 +81,7 @@ export const TOPICS = [
     title: 'How do I set up Telegram?',
     keywords: ['bot token', 'botfather', 'chat id'],
     adminOnly: true,
-    link: { to: '/connections', label: 'Open Channels' },
+    link: { to: '/channels', label: 'Open Channels' },
     blocks: [
       { p: 'Telegram needs a bot, which you create by messaging @BotFather.' },
       {

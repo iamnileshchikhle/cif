@@ -62,7 +62,7 @@ export function ConnectionProfile() {
     setBusy(true);
     try {
       await api.del(`/connections/${connection.id}`);
-      navigate('/connections');
+      navigate('/channels');
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -74,7 +74,7 @@ export function ConnectionProfile() {
   return (
     <div>
       <div className="toolbar">
-        <Link className="btn link" to="/connections">
+        <Link className="btn link" to="/channels">
           ← All channels
         </Link>
       </div>

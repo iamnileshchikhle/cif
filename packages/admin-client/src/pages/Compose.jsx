@@ -254,11 +254,11 @@ export function Compose() {
               <div className="field">
                 <label>Preview</label>
               </div>
-              <div className="bubble">
+              <div className="preview-bubble">
                 {messageType === 'template' && selectedTemplate
                   ? selectedTemplate.body.replace(/\{\{\s*(\d+)\s*\}\}/g, (match, n) => templateVariables[Number(n) - 1] || match)
                   : form.text || form.link || 'Nothing to preview yet.'}
-                <div className="bubble-meta">
+                <div className="preview-bubble-meta">
                   {credential ? `${credential.label} · ${capabilities.label}` : ''}
                 </div>
               </div>

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { AppearanceProvider } from './context/AppearanceContext.jsx';
 import { ProtectedRoute } from './components/ProtectedRoute.jsx';
@@ -8,7 +8,6 @@ import { Signup } from './pages/Signup.jsx';
 import { Dashboard } from './pages/Dashboard.jsx';
 import { Inbox } from './pages/Inbox.jsx';
 import { Flows } from './pages/Flows.jsx';
-import { Providers } from './pages/Providers.jsx';
 import { Connections } from './pages/Connections.jsx';
 import { ConnectionProfile } from './pages/ConnectionProfile.jsx';
 import { Credentials } from './pages/Credentials.jsx';
@@ -20,6 +19,12 @@ import { Settings } from './pages/Settings.jsx';
 import { Profile } from './pages/Profile.jsx';
 import { PlatformAdmin } from './pages/PlatformAdmin.jsx';
 import './App.css';
+
+// A profile link kept its id, so the redirect has to carry it across.
+function RedirectToChannel() {
+  const { id } = useParams();
+  return <Navigate to={`/channels/${id}`} replace />;
+}
 
 export default function App() {
   return (
@@ -34,9 +39,14 @@ export default function App() {
                 <Route index element={<Dashboard />} />
                 <Route path="inbox" element={<Inbox />} />
                 <Route path="flows" element={<Flows />} />
-                <Route path="providers" element={<Providers />} />
-                <Route path="connections" element={<Connections />} />
-                <Route path="connections/:id" element={<ConnectionProfile />} />
+                <Route path="channels" element={<Connections />} />
+                <Route path="channels/:id" element={<ConnectionProfile />} />
+                {/* The old paths are kept as redirects: they are bookmarked,
+                    they are in the help widget, and breaking a URL to rename a
+                    screen is a cost paid by the user for our tidiness. */}
+                <Route path="connections" element={<Navigate to="/channels" replace />} />
+                <Route path="connections/:id" element={<RedirectToChannel />} />
+                <Route path="providers" element={<Navigate to="/channels" replace />} />
                 <Route path="credentials" element={<Credentials />} />
                 <Route path="templates" element={<Templates />} />
                 <Route path="compose" element={<Compose />} />

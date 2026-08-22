@@ -3,9 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
 import AutoAwesomeOutlined from '@mui/icons-material/AutoAwesomeOutlined';
-import HubOutlined from '@mui/icons-material/HubOutlined';
 import LinkOutlined from '@mui/icons-material/LinkOutlined';
-import VpnKeyOutlined from '@mui/icons-material/VpnKeyOutlined';
 import DescriptionOutlined from '@mui/icons-material/DescriptionOutlined';
 import SendOutlined from '@mui/icons-material/SendOutlined';
 import ForumOutlined from '@mui/icons-material/ForumOutlined';
@@ -28,9 +26,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', Icon: DashboardOutlined, end: true },
   { to: '/inbox', label: 'Inbox', Icon: ChatBubbleOutlineOutlined },
   { to: '/flows', label: 'Automations', Icon: AutoAwesomeOutlined },
-  { to: '/providers', label: 'Channel status', Icon: HubOutlined },
-  { to: '/connections', label: 'Channels', Icon: LinkOutlined },
-  { to: '/credentials', label: 'Accounts', Icon: VpnKeyOutlined },
+  { to: '/channels', label: 'Channels', Icon: LinkOutlined },
   { to: '/templates', label: 'Templates', Icon: DescriptionOutlined },
   { to: '/compose', label: 'Send a message', Icon: SendOutlined },
   { to: '/messages', label: 'All activity', Icon: ForumOutlined },
@@ -51,9 +47,8 @@ const PAGE_TITLES = {
   '/': 'Dashboard',
   '/inbox': 'Inbox',
   '/flows': 'Automations',
-  '/providers': 'Channel status',
-  '/connections': 'Channels',
-  '/credentials': 'Accounts',
+  '/channels': 'Channels',
+  '/credentials': 'Set up a channel',
   '/templates': 'Templates',
   '/compose': 'Send a message',
   '/messages': 'All activity',
@@ -99,7 +94,7 @@ export function AppShell() {
   // Nested routes have ids in them, so an exact-match lookup would fall back to
   // the product name on a connection profile.
   const pageTitle =
-    PAGE_TITLES[pathname] ?? (pathname.startsWith('/connections/') ? 'Account' : null) ?? productNameFallback(appearance);
+    PAGE_TITLES[pathname] ?? (pathname.startsWith('/channels/') ? 'Account' : null) ?? productNameFallback(appearance);
 
   const productName = appearance.productName || 'CIF Admin';
 
