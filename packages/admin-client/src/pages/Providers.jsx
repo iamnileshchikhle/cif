@@ -37,13 +37,13 @@ export function Providers() {
     // Token channels are set up by pasting a secret; the rest come from a
     // sign-in, so pointing at the wrong screen just wastes a click.
     return TEMPLATE_PROVIDER_TYPES.includes(type)
-      ? { to: '/credentials', label: 'Add credential' }
-      : { to: '/connections', label: 'Connect account' };
+      ? { to: '/credentials', label: 'Add account' }
+      : { to: '/connections', label: 'Connect' };
   }
 
   return (
     <div>
-      <p className="muted">Every channel CIF knows about, and whether this organization can actually use it.</p>
+      <p className="muted">Every channel CIF knows about, and whether this organization can actually use it. Set one up under Channels.</p>
 
       {error && <p className="form-error">{error}</p>}
 
@@ -53,7 +53,7 @@ export function Providers() {
             <th>Channel</th>
             <th>Set up by</th>
             <th>On your plan</th>
-            <th>Credentials</th>
+            <th>Accounts</th>
             <th>Status</th>
           </tr>
         </thead>

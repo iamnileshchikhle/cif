@@ -27,14 +27,14 @@ import { ErrorBoundary } from '../components/ErrorBoundary.jsx';
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', Icon: DashboardOutlined, end: true },
   { to: '/inbox', label: 'Inbox', Icon: ChatBubbleOutlineOutlined },
-  { to: '/flows', label: 'Flows', Icon: AutoAwesomeOutlined },
-  { to: '/providers', label: 'Providers', Icon: HubOutlined },
-  { to: '/connections', label: 'Connections', Icon: LinkOutlined },
-  { to: '/credentials', label: 'Credentials', Icon: VpnKeyOutlined },
+  { to: '/flows', label: 'Automations', Icon: AutoAwesomeOutlined },
+  { to: '/providers', label: 'Channel status', Icon: HubOutlined },
+  { to: '/connections', label: 'Channels', Icon: LinkOutlined },
+  { to: '/credentials', label: 'Accounts', Icon: VpnKeyOutlined },
   { to: '/templates', label: 'Templates', Icon: DescriptionOutlined },
-  { to: '/compose', label: 'Compose', Icon: SendOutlined },
-  { to: '/messages', label: 'Messages', Icon: ForumOutlined },
-  { to: '/webhooks', label: 'Webhooks', Icon: WebhookOutlined }
+  { to: '/compose', label: 'Send a message', Icon: SendOutlined },
+  { to: '/messages', label: 'All activity', Icon: ForumOutlined },
+  { to: '/webhooks', label: 'Event delivery', Icon: WebhookOutlined }
 ];
 
 const SUPERADMIN_NAV_ITEM = { to: '/platform', label: 'Platform Admin', Icon: AdminPanelSettingsOutlined };
@@ -50,14 +50,14 @@ const STORAGE_KEY = 'cif.nav.collapsed';
 const PAGE_TITLES = {
   '/': 'Dashboard',
   '/inbox': 'Inbox',
-  '/flows': 'Flows',
-  '/providers': 'Providers',
-  '/connections': 'Connections',
-  '/credentials': 'Credentials',
+  '/flows': 'Automations',
+  '/providers': 'Channel status',
+  '/connections': 'Channels',
+  '/credentials': 'Accounts',
   '/templates': 'Templates',
-  '/compose': 'Compose',
-  '/messages': 'Messages',
-  '/webhooks': 'Webhooks',
+  '/compose': 'Send a message',
+  '/messages': 'All activity',
+  '/webhooks': 'Event delivery',
   '/settings': 'Settings',
   '/platform': 'Platform Admin',
   '/profile': 'Your profile'
@@ -99,7 +99,7 @@ export function AppShell() {
   // Nested routes have ids in them, so an exact-match lookup would fall back to
   // the product name on a connection profile.
   const pageTitle =
-    PAGE_TITLES[pathname] ?? (pathname.startsWith('/connections/') ? 'Connection' : null) ?? productNameFallback(appearance);
+    PAGE_TITLES[pathname] ?? (pathname.startsWith('/connections/') ? 'Account' : null) ?? productNameFallback(appearance);
 
   const productName = appearance.productName || 'CIF Admin';
 

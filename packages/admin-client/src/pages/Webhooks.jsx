@@ -3,7 +3,7 @@ import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const TABS = ['Incoming', 'Outgoing'];
+const TABS = ['Replies coming in', 'Events going out'];
 
 // Mirrors OUTBOUND_EVENT_TYPES / OUTBOUND_STATUSES on the server. Described in
 // the partner's terms rather than ours — "a customer replied" is what they're
@@ -24,7 +24,7 @@ const EMPTY_FORM = {
 };
 
 export function Webhooks() {
-  const [activeTab, setActiveTab] = useState('Incoming');
+  const [activeTab, setActiveTab] = useState(TABS[0]);
 
   return (
     <div>
@@ -36,7 +36,7 @@ export function Webhooks() {
         ))}
       </div>
 
-      {activeTab === 'Incoming' ? <Incoming /> : <Outgoing />}
+      {activeTab === 'Replies coming in' ? <Incoming /> : <Outgoing />}
     </div>
   );
 }
@@ -73,16 +73,17 @@ function Incoming() {
   return (
     <div>
       <p className="muted">
-        Paste a callback URL into your provider&apos;s dashboard so it can report delivery status and inbound messages back to CIF.
+        Paste the URL below into the platform&apos;s own dashboard, so it can tell CIF when a message is delivered or someone
+        replies.
       </p>
 
       {error && <p className="form-error">{error}</p>}
 
-      <h3>Callback URLs</h3>
+      <h3>Where each platform should call us</h3>
       <table className="data">
         <thead>
           <tr>
-            <th>Credential</th>
+            <th>Account</th>
             <th>Provider</th>
             <th>Callback URL</th>
             <th>Verify token</th>
@@ -108,17 +109,17 @@ function Incoming() {
         </tbody>
       </table>
 
-      {config.length === 0 && <p className="muted">No credentials yet — add one on the Credentials screen to get a callback URL.</p>}
+      {config.length === 0 && <p className="muted">No accounts yet — connect one under Channels to get a callback URL.</p>}
 
       {config.some((entry) => !entry.hasVerifyToken) && (
         <p className="muted">
-          A credential without a verify token can&apos;t complete the provider&apos;s subscription handshake — add one by editing that
-          credential.
+          An account without a verify token can&apos;t complete the provider&apos;s subscription handshake — add one by editing that
+          account.
         </p>
       )}
 
-      <h3>Recent events</h3>
-      <p className="muted">Raw payloads exactly as received, newest first. Useful when a delivery status isn&apos;t showing up on Messages.</p>
+      <h3>What has arrived</h3>
+      <p className="muted">Exactly what each platform sent, newest first — useful when a status isn&apos;t showing up where you expect.</p>
 
       <table className="data">
         <thead>
@@ -154,7 +155,7 @@ function Incoming() {
                         </div>
                       )}
                       <div className="field">
-                        <label>Raw payload</label>
+                        <label>Exactly what arrived</label>
                         <div className="box mono">{JSON.stringify(event.rawPayload, null, 2)}</div>
                       </div>
                     </div>
@@ -167,7 +168,7 @@ function Incoming() {
       </table>
 
       {events.length === 0 && (
-        <p className="muted">No webhook events received yet. They&apos;ll appear here once your provider starts calling the URL above.</p>
+        <p className="muted">Nothing has arrived yet. Events appear here once the platform starts calling the URL above.</p>
       )}
     </div>
   );
@@ -586,7 +587,7 @@ function EndpointDetail({ endpoint, isAdmin, onChange, onEnabled, onRemove }) {
                   <tr>
                     <td colSpan={5}>
                       <div className="field">
-                        <label>Payload sent</label>
+                        <label>What we sent</label>
                         <div className="box mono">{JSON.stringify(delivery.payload, null, 2)}</div>
                       </div>
                       {delivery.error && (

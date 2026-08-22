@@ -53,7 +53,7 @@ function General() {
       {saved && <p className="form-success">Saved.</p>}
 
       <div className="field" style={{ maxWidth: 320 }}>
-        <label>Default provider</label>
+        <label>Default channel</label>
         <select
           value={values.defaultProviderType}
           disabled={!isAdmin}
@@ -288,7 +288,7 @@ function Notifications() {
       </label>
 
       <p className="muted">
-        Alerts are sent over your own configured Email credential, so one must exist on the Credentials screen for them to arrive.
+        Alerts are sent over your own email account, so one must be set up under Channels for them to arrive.
         Webhook alerts cover an incoming payload CIF can&apos;t read, an outgoing delivery that runs out of retries, and an endpoint
         being disabled — the cases where events are lost silently. Repeats are grouped into one email every 30 minutes.
       </p>
@@ -641,7 +641,7 @@ function BillingAndPlan() {
       </div>
 
       <p className="muted" style={{ marginTop: '0.9rem' }}>
-        Usage isn't tracked yet — that needs the Messages screen, still on the build list.
+        Usage isn't tracked yet — that needs All activity, still on the build list.
       </p>
 
       {isAdmin && (

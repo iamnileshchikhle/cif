@@ -333,7 +333,7 @@ export function Connections() {
           onClose={() => setPickerFor(null)}
           onDone={() => {
             setPickerFor(null);
-            setNotice('Saved. It is on the Credentials screen now.');
+            setNotice('Saved. It is under Accounts now.');
             load();
           }}
         />

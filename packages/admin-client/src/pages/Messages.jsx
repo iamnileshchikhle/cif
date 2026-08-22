@@ -52,7 +52,7 @@ export function Messages() {
 
   return (
     <div>
-      <p className="muted">Every send and inbound message for your organization. Select a row to see its delivery timeline.</p>
+      <p className="muted">Every message sent and received by your organization. Select a row to see what happened to it.</p>
 
       {error && <p className="form-error">{error}</p>}
 
@@ -143,7 +143,7 @@ export function Messages() {
                       )}
 
                       <div className="field">
-                        <label>Payload sent</label>
+                        <label>What we sent</label>
                         <div className="box mono">{JSON.stringify(message.payload, null, 2)}</div>
                       </div>
                     </div>
@@ -155,7 +155,7 @@ export function Messages() {
         </tbody>
       </table>
 
-      {messages.length === 0 && <p className="muted">No messages yet — send one from the Compose screen.</p>}
+      {messages.length === 0 && <p className="muted">Nothing yet — send one from Send a message.</p>}
 
       {total > 0 && (
         <div className="pager">

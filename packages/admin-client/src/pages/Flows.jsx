@@ -4,7 +4,7 @@ import { MESSAGE_CAPABILITIES } from 'cif/message-capabilities';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
-const TABS = ['Flows', 'Activity'];
+const TABS = ['Automations', 'What has run'];
 
 const BLANK_FLOW = {
   name: '',
@@ -18,7 +18,7 @@ const BLANK_FLOW = {
 };
 
 export function Flows() {
-  const [activeTab, setActiveTab] = useState('Flows');
+  const [activeTab, setActiveTab] = useState(TABS[0]);
 
   return (
     <div>
@@ -30,7 +30,7 @@ export function Flows() {
         ))}
       </div>
 
-      {activeTab === 'Flows' ? <FlowList /> : <Activity />}
+      {activeTab === 'Automations' ? <FlowList /> : <Activity />}
     </div>
   );
 }
@@ -101,8 +101,8 @@ function FlowList() {
   return (
     <div>
       <p className="muted">
-        When something happens on a connected channel, check some conditions, then act. Flows run on inbound messages, delivery
-        updates, and send failures.
+        When something happens on a connected channel, check a condition, then act — without anyone watching. Automations run
+        on messages that arrive, delivery updates, and sends that fail.
       </p>
 
       {error && <p className="form-error">{error}</p>}
@@ -110,7 +110,7 @@ function FlowList() {
       <table className="data">
         <thead>
           <tr>
-            <th>Flow</th>
+            <th>Automation</th>
             <th>When</th>
             <th>Does</th>
             <th>Runs</th>
@@ -156,11 +156,11 @@ function FlowList() {
         </tbody>
       </table>
 
-      {flows.length === 0 && <p className="muted">No flows yet. Create one to answer common questions automatically.</p>}
+      {flows.length === 0 && <p className="muted">Nothing automated yet. Create one to answer common questions without lifting a finger.</p>}
 
       {isAdmin && (
         <button type="button" className="btn primary" onClick={() => setEditing(structuredClone(BLANK_FLOW))}>
-          New flow
+          New automation
         </button>
       )}
     </div>
@@ -345,7 +345,7 @@ function Editor({ flow: initial, onClose, onSaved }) {
     <div>
       <div className="toolbar">
         <button type="button" className="btn link" onClick={onClose}>
-          ← Back to flows
+          ← Back to automations
         </button>
       </div>
 
@@ -487,7 +487,7 @@ function Editor({ flow: initial, onClose, onSaved }) {
 
         <div>
           <h3>Do this</h3>
-          {flow.actions.length === 0 && <p className="muted">A flow needs at least one action.</p>}
+          {flow.actions.length === 0 && <p className="muted">An automation needs at least one action.</p>}
 
           {flow.actions.map((action, index) => {
             const definition = FLOW_ACTIONS[action.type];
@@ -537,7 +537,7 @@ function Editor({ flow: initial, onClose, onSaved }) {
           </button>
 
           <h3>Try it</h3>
-          <p className="muted">Runs the flow against a message you type, without sending anything to anyone.</p>
+          <p className="muted">Tries it against a message you type, without sending anything to anyone.</p>
 
           <div className="inline-form">
             <input
@@ -569,7 +569,7 @@ function Editor({ flow: initial, onClose, onSaved }) {
 
       <div className="toolbar editor-actions">
         <button type="button" className="btn primary" onClick={save} disabled={!canSave || saving}>
-          {saving ? 'Saving…' : 'Save flow'}
+          {saving ? 'Saving…' : 'Save automation'}
         </button>
         <label className="check-row">
           <input type="checkbox" checked={flow.enabled} onChange={(e) => setFlow({ ...flow, enabled: e.target.checked })} />
@@ -595,8 +595,8 @@ function Activity() {
   return (
     <div>
       <p className="muted">
-        Every evaluation, including the ones that decided not to act. This is where to look when a flow didn&apos;t do what you
-        expected.
+        Every time an automation was considered, including the times it decided not to act. This is where to look when one
+        didn&apos;t do what you expected.
       </p>
 
       {error && <p className="form-error">{error}</p>}
@@ -652,7 +652,7 @@ function Activity() {
         </tbody>
       </table>
 
-      {runs.length === 0 && <p className="muted">Nothing yet. Turn a flow on, then send yourself a message to see it here.</p>}
+      {runs.length === 0 && <p className="muted">Nothing yet. Turn an automation on, then send yourself a message to see it here.</p>}
     </div>
   );
 }

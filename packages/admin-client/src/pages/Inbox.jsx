@@ -103,8 +103,7 @@ export function Inbox() {
 
         {conversations.length === 0 && (
           <p className="muted inbox-empty">
-            No conversations yet. They appear here as soon as someone replies to you — or as soon as you message someone from
-            Compose.
+            No conversations yet. They appear as soon as someone writes to you — or as soon as you message someone.
           </p>
         )}
 

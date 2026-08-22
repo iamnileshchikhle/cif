@@ -75,7 +75,7 @@ export function ConnectionProfile() {
     <div>
       <div className="toolbar">
         <Link className="btn link" to="/connections">
-          ← All connections
+          ← All channels
         </Link>
       </div>
 
@@ -179,7 +179,7 @@ export function ConnectionProfile() {
 
         <div>
           <h3>Lines on this account</h3>
-          {channels.length === 0 && <p className="muted">No channel chosen yet — pick one from the Connections screen.</p>}
+          {channels.length === 0 && <p className="muted">No line chosen yet — pick one from Channels.</p>}
 
           {channels.map((channel) => (
             <div key={channel.credentialId} className="connection-row">

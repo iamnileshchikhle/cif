@@ -18,16 +18,16 @@ export const TOPICS = [
     title: 'How do I connect WhatsApp?',
     keywords: ['meta', 'facebook', 'wa', 'business', 'phone number id', 'access token', 'waba'],
     adminOnly: true,
-    link: { to: '/credentials', label: 'Open Credentials' },
+    link: { to: '/connections', label: 'Open Channels' },
     blocks: [
       { p: 'WhatsApp goes through the Meta Cloud API, so you need a Meta developer account with a WhatsApp app set up first.' },
       {
         steps: [
           'In Meta’s dashboard, open WhatsApp → API Setup and copy your access token, phone number ID, and WhatsApp Business Account ID.',
-          'Here, go to Credentials → the WhatsApp tab → Add credential, and paste those in.',
+          'Here, go to Channels → WhatsApp, and paste those in.',
           'Set a webhook verify token — any string you choose. You’ll paste the same one into Meta.',
-          'Go to Webhooks → Incoming, copy the callback URL for this credential, and register it in Meta along with that verify token.',
-          'Back on Credentials, use Test to confirm it works.'
+          'Go to Event delivery → Replies coming in, copy the callback URL for this account, and register it in Meta with that verify token.',
+          'Back on Accounts, use Test to confirm it works.'
         ]
       },
       {
@@ -41,12 +41,12 @@ export const TOPICS = [
     title: 'How do I set up email sending?',
     keywords: ['smtp', 'gmail', 'nodemailer', 'mail', 'app password', 'from address'],
     adminOnly: true,
-    link: { to: '/credentials', label: 'Open Credentials' },
+    link: { to: '/connections', label: 'Open Channels' },
     blocks: [
       { p: 'Email is plain SMTP, so anything with SMTP credentials works — Gmail, your own mail server, or a transactional provider.' },
       {
         steps: [
-          'Credentials → the Email tab → Add credential.',
+          'Channels → Email → set it up.',
           'Fill in SMTP host, port, username, password, and the From address.',
           'Use Test to send yourself a real message and confirm it lands.'
         ]
@@ -63,14 +63,14 @@ export const TOPICS = [
     title: 'How do I set up SMS?',
     keywords: ['twilio', 'text message', 'account sid', 'auth token', 'from number'],
     adminOnly: true,
-    link: { to: '/credentials', label: 'Open Credentials' },
+    link: { to: '/connections', label: 'Open Channels' },
     blocks: [
       { p: 'SMS runs on Twilio.' },
       {
         steps: [
           'From your Twilio console, copy your Account SID, Auth Token, and a phone number you own.',
-          'Credentials → the SMS tab → Add credential, and paste those in.',
-          'For delivery receipts, copy the callback URL from Webhooks → Incoming into that number’s messaging configuration in Twilio.'
+          'Channels → SMS → set it up, and paste those in.',
+          'For delivery receipts, copy the callback URL from Event delivery into that number’s messaging configuration in Twilio.'
         ]
       }
     ],
@@ -81,13 +81,13 @@ export const TOPICS = [
     title: 'How do I set up Telegram?',
     keywords: ['bot token', 'botfather', 'chat id'],
     adminOnly: true,
-    link: { to: '/credentials', label: 'Open Credentials' },
+    link: { to: '/connections', label: 'Open Channels' },
     blocks: [
       { p: 'Telegram needs a bot, which you create by messaging @BotFather.' },
       {
         steps: [
           'Message @BotFather on Telegram, send /newbot, and copy the token it gives you.',
-          'Credentials → the Telegram tab → Add credential, and paste the bot token.'
+          'Channels → Telegram → set it up, and paste the bot token.'
         ]
       },
       { note: 'Telegram addresses recipients by numeric chat ID, not by username. A user has to message your bot first before you can message them.' }
@@ -127,7 +127,7 @@ export const TOPICS = [
     blocks: [
       { p: 'Placeholders are numbered and substituted in order at send time.' },
       { code: 'Hi {{1}}, your order {{2}} ships on {{3}}.' },
-      { p: 'On the Compose screen you’ll get one input per placeholder. Repeating {{1}} twice reuses the same value.' },
+      { p: 'On Send a message you’ll get one input per placeholder. Repeating {{1}} twice reuses the same value.' },
       { note: 'A placeholder with no value supplied is left in the message as-is, rather than sent blank — so it’s obvious something was missed.' }
     ],
     related: ['template-approval', 'send-message']
@@ -137,16 +137,16 @@ export const TOPICS = [
     title: 'How do I send a message?',
     keywords: ['compose', 'test send', 'to', 'recipient'],
     adminOnly: true,
-    link: { to: '/compose', label: 'Open Compose' },
+    link: { to: '/compose', label: 'Open Send a message' },
     blocks: [
       {
         steps: [
-          'Compose → pick the credential to send through.',
+          'Send a message → pick the account to send through.',
           'Choose the message type — text, template, or media, depending on what the channel supports.',
           'Fill in the recipient and the content, then Send.'
         ]
       },
-      { p: 'Every send is recorded on the Messages screen with its full delivery timeline, whether it succeeded or not.' }
+      { p: 'Every send is recorded under All activity with its full timeline, whether it succeeded or not.' }
     ],
     related: ['send-failed', 'delivery-status', 'template-variables']
   },
@@ -154,15 +154,15 @@ export const TOPICS = [
     id: 'send-failed',
     title: 'Why did my message fail?',
     keywords: ['error', 'not sending', 'failed', '502', 'rejected', 'not delivered', 'broken'],
-    link: { to: '/messages', label: 'Open Messages' },
+    link: { to: '/messages', label: 'Open All activity' },
     blocks: [
-      { p: 'Open the message on the Messages screen — its timeline shows the provider’s own error, which is almost always the real answer.' },
+      { p: 'Open the message under All activity — its timeline shows the platform’s own error, which is almost always the real answer.' },
       { p: 'The usual causes:' },
       {
         steps: [
           'The recipient isn’t on Meta’s verified list while your app is still in development mode.',
           'You’re outside WhatsApp’s 24-hour window and sending free-form text instead of an approved template.',
-          'The credential is wrong or expired — run Test on it from the Credentials screen.',
+          'The account is wrong or expired — run Test on it from Accounts.',
           'Your plan’s monthly message allowance is used up, which shows as a payment-required error rather than a provider error.'
         ]
       },
@@ -187,7 +187,7 @@ export const TOPICS = [
     id: 'delivery-status',
     title: 'What do the message statuses mean?',
     keywords: ['queued', 'sent', 'delivered', 'read', 'blocked', 'timeline'],
-    link: { to: '/messages', label: 'Open Messages' },
+    link: { to: '/messages', label: 'Open All activity' },
     blocks: [
       {
         steps: [
@@ -208,14 +208,14 @@ export const TOPICS = [
   {
     id: 'webhooks-incoming',
     title: 'How do I receive replies and delivery receipts?',
-    keywords: ['callback url', 'verify token', 'inbound', 'provider webhook', 'subscribe'],
+    keywords: ['callback url', 'verify token', 'inbound', 'webhook', 'subscribe', 'replies'],
     adminOnly: true,
-    link: { to: '/webhooks', label: 'Open Webhooks' },
+    link: { to: '/webhooks', label: 'Open Event delivery' },
     blocks: [
-      { p: 'Each credential gets its own callback URL. Paste it into the provider’s dashboard and they’ll start reporting back.' },
+      { p: 'Each account gets its own callback URL. Paste it into the provider’s dashboard and they’ll start reporting back.' },
       {
         steps: [
-          'Webhooks → Incoming → copy the callback URL for the credential.',
+          'Event delivery → Replies coming in → copy the callback URL for the account.',
           'Paste it into the provider’s webhook settings (Meta, Twilio, or Telegram).',
           'For WhatsApp, also supply the same verify token you saved on the credential — Meta uses it for its subscription handshake.'
         ]
@@ -229,14 +229,14 @@ export const TOPICS = [
     title: 'How do I push events into my own system?',
     keywords: ['crm', 'partner', 'integration', 'signature', 'hmac', 'forward', 'push', 'subscribe events'],
     adminOnly: true,
-    link: { to: '/webhooks', label: 'Open Webhooks' },
+    link: { to: '/webhooks', label: 'Open Event delivery' },
     blocks: [
       {
-        p: 'Register a URL under Webhooks → Outgoing and CIF will POST events to it as they happen, so your system doesn’t have to poll.'
+        p: 'Register a URL under Event delivery → Events going out and CIF will POST events to it as they happen, so your system doesn’t have to poll.'
       },
       {
         steps: [
-          'Webhooks → Outgoing → Add an endpoint with your HTTPS URL.',
+          'Event delivery → Events going out → add an endpoint with your HTTPS URL.',
           'Pick your events: inbound messages, delivery status, send failures.',
           'Copy the signing secret and verify every request against it.',
           'Use Send test to confirm your server answers before you rely on it.'

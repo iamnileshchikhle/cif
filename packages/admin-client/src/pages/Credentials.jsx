@@ -52,10 +52,10 @@ function ConnectionManaged({ type, credentials }) {
   return (
     <div>
       <div className="provider-help">
-        <strong>{label} is set up from the Connections screen.</strong>
+        <strong>{label} is set up from the Channels screen.</strong>
         <ul>
           <li>There is nothing to paste — it comes from signing in to the platform, or from a demo.</li>
-          <li>Remove it by disconnecting the account on Connections.</li>
+          <li>Remove it by disconnecting the account under Channels.</li>
         </ul>
       </div>
 
@@ -197,7 +197,7 @@ export function Credentials() {
 
   return (
     <div>
-      <p className="muted">Secret fields are encrypted at rest and never shown in full after creation.</p>
+      <p className="muted">The accounts CIF sends through. Secrets are encrypted and never shown in full again after you save them.</p>
 
       <div className="tab-bar">
         {tabs.map((type) => (

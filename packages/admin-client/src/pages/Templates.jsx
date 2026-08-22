@@ -364,7 +364,7 @@ export function Templates() {
               )}
 
               {selectedCapabilities.requiresApproval && eligibleCredentials.length === 0 && !selected.metaTemplateId && isAdmin && (
-                <p className="muted">No WhatsApp credential has a WABA ID configured yet — add one on the Credentials screen to submit this template.</p>
+                <p className="muted">No WhatsApp account has a WhatsApp Business Account ID yet — add one under Accounts to submit this template.</p>
               )}
             </>
           ) : (

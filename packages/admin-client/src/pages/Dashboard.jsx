@@ -102,9 +102,9 @@ export function Dashboard() {
             </>
           )}
 
-          <h3>Credential health</h3>
+          <h3>Account health</h3>
           {credentialHealth.length === 0 ? (
-            <p className="muted">No credentials yet — add one on the Credentials screen.</p>
+            <p className="muted">No accounts yet — connect one under Channels.</p>
           ) : (
             <table className="data">
               <tbody>

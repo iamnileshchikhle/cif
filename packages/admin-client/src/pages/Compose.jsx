@@ -112,7 +112,7 @@ export function Compose() {
 
   return (
     <div>
-      <p className="muted">Send a message through a configured provider. Every send is recorded on the Messages screen.</p>
+      <p className="muted">Send one message through any connected account. Every send is recorded under All activity.</p>
 
       {error && <p className="form-error">{error}</p>}
       {result?.ok && (
@@ -137,7 +137,7 @@ export function Compose() {
           </div>
 
           {credentials.length === 0 && (
-            <p className="muted">No credentials yet — add one on the Credentials screen before sending.</p>
+            <p className="muted">No accounts yet — connect one under Channels before sending.</p>
           )}
 
           {capabilities && (
