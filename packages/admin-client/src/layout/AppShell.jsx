@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { api } from '../api/client.js';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import DashboardOutlined from '@mui/icons-material/DashboardOutlined';
 import GridViewOutlined from '@mui/icons-material/GridViewOutlined';
 import ChatBubbleOutlineOutlined from '@mui/icons-material/ChatBubbleOutlineOutlined';
@@ -14,6 +15,8 @@ import SettingsOutlined from '@mui/icons-material/SettingsOutlined';
 import ChevronLeft from '@mui/icons-material/ChevronLeft';
 import ChevronRight from '@mui/icons-material/ChevronRight';
 import MenuOutlined from '@mui/icons-material/MenuOutlined';
+import SearchOutlined from '@mui/icons-material/SearchOutlined';
+import NotificationsNoneOutlined from '@mui/icons-material/NotificationsNoneOutlined';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAppearance } from '../context/AppearanceContext.jsx';
 import { ProfileMenu } from './ProfileMenu.jsx';
@@ -69,6 +72,24 @@ export function AppShell() {
   const { user } = useAuth();
   const { appearance } = useAppearance();
   const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  // The bell and the Inbox badge read the same number, so they can never
+  // disagree about how much is waiting.
+  const [unread, setUnread] = useState(0);
+  const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    if (user.isPlatformSuperadmin) return undefined;
+    const read = () =>
+      api
+        .get('/conversations')
+        .then((data) => setUnread(data.unreadTotal ?? 0))
+        .catch(() => {});
+    read();
+    const timer = setInterval(read, 30_000);
+    return () => clearInterval(timer);
+  }, [user.isPlatformSuperadmin, pathname]);
 
   // Superadmins belong to no organization, so every org-scoped screen would
   // just show "not attached to an organization". Show them only what works.
@@ -130,6 +151,7 @@ export function AppShell() {
             >
               <Icon className="nav-icon" fontSize="small" />
               <span className="nav-label">{label}</span>
+              {to === '/inbox' && unread > 0 && <span className="nav-count">{unread}</span>}
             </NavLink>
           ))}
         </nav>
@@ -159,6 +181,39 @@ export function AppShell() {
             <MenuOutlined fontSize="small" />
           </button>
           <h1 className="shell-page-title">{pageTitle}</h1>
+
+          {!user.isPlatformSuperadmin && (
+            <form
+              className="topbar-search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                // Searching is searching conversations — the only corpus this
+                // console has that a person would look through by hand.
+                if (query.trim()) navigate(`/inbox?q=${encodeURIComponent(query.trim())}`);
+              }}
+            >
+              <SearchOutlined fontSize="small" />
+              <input
+                type="search"
+                value={query}
+                placeholder="Search conversations…"
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </form>
+          )}
+
+          {!user.isPlatformSuperadmin && (
+            <button
+              type="button"
+              className="topbar-icon"
+              onClick={() => navigate('/inbox')}
+              aria-label={unread > 0 ? `${unread} unread conversations` : 'No unread conversations'}
+            >
+              <NotificationsNoneOutlined fontSize="small" />
+              {unread > 0 && <span className="topbar-dot">{unread > 9 ? '9+' : unread}</span>}
+            </button>
+          )}
+
           <ProfileMenu />
         </header>
         <main className="shell-content">

@@ -6,8 +6,16 @@
   --ink-muted: #5c6472;
   --line: #d7dbe1;
   --line-strong: #b9bfc8;
-  --accent: #0f7d79;
+  --accent: #5b5bd6;
   --accent-ink: #ffffff;
+  --accent-wash: #ececfb;
+
+  /* Summary-card tints. Separate from the semantic pills: these colour a
+     surface, not a status word, so they sit much lighter. */
+  --tint-info: #efeffd;
+  --tint-good: #e8f6ed;
+  --tint-warn: #fdf2e2;
+  --tint-bad: #fdeceb;
   --success: #3f8f4c;
   --success-bg: #e7f3e8;
   --warning: #a8701c;
@@ -29,7 +37,15 @@
   --ink-muted: #99a1b0;
   --line: #2a323d;
   --line-strong: #394251;
-  --accent-ink: #08201f;
+  --accent: #8b8bf0;
+  --accent-ink: #14142e;
+  --accent-wash: #23234a;
+
+  --tint-info: #1e1e3a;
+  --tint-good: #16291c;
+  --tint-warn: #2c2416;
+  --tint-bad: #2e1c1a;
+
   --success: #5fbd6d;
   --success-bg: #1a2b1d;
   --warning: #d8a248;

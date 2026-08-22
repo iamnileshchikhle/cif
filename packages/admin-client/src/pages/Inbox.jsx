@@ -49,7 +49,7 @@ export function Inbox() {
   // Tapping a channel on Home lands here already filtered to it.
   const [params] = useSearchParams();
   const [channel, setChannel] = useState(params.get('channel') ?? 'All');
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(params.get('q') ?? '');
   const [error, setError] = useState(null);
 
   // The channel list is derived from an unfiltered fetch, so switching to a

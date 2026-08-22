@@ -42,7 +42,7 @@ const DEFAULTS = {
   general: { defaultProviderType: 'whatsapp', requestTimeoutMs: 10000, supportEmail: '' },
   appearance: {
     theme: 'system',
-    accentColor: '#0f7d79',
+    accentColor: '#5b5bd6',
     backgroundMode: 'solid',
     // Empty means "follow the theme". A concrete colour here would override
     // the dark palette's background and leave dark mode looking broken.
